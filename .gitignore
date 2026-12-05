@@ -1,0 +1,20 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local databases, backups and dumps
+*.mv.db
+*.trace.db
+*.sql.gz
+*.dump
+backups/
+
+# Build and dependency output
+backend/target/
+frontend/node_modules/
+frontend/dist/

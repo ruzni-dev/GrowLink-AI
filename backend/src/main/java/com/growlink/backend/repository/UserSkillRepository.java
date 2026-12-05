@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.growlink.backend.entity.UserSkill;
 
 public interface UserSkillRepository extends JpaRepository<UserSkill, Long> {
-    List<UserSkill> findByUserEmailIgnoreCaseOrderBySkillNameAsc(String email);
-    Optional<UserSkill> findByIdAndUserEmailIgnoreCase(Long id, String email);
-    boolean existsByUserEmailIgnoreCaseAndSkillNameIgnoreCase(String email, String name);
+    List<UserSkill> findByUser_EmailIgnoreCaseOrderBySkillNameAsc(String email);
+    Optional<UserSkill> findByIdAndUser_EmailIgnoreCase(Long id, String email);
+    boolean existsByUser_EmailIgnoreCaseAndSkillNameIgnoreCase(String email, String name);
     List<UserSkill> findByUser_IdInOrderBySkillNameAsc(Collection<Long> userIds);
 }

@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.growlink.backend.entity.UserInterest;
 
 public interface UserInterestRepository extends JpaRepository<UserInterest, Long> {
-    List<UserInterest> findByUserEmailIgnoreCaseOrderByInterestNameAsc(String email);
-    Optional<UserInterest> findByUserEmailIgnoreCaseAndInterestId(String email, Long interestId);
-    void deleteByUserEmailIgnoreCase(String email);
+    List<UserInterest> findByUser_EmailIgnoreCaseOrderByInterestNameAsc(String email);
+    Optional<UserInterest> findByUser_EmailIgnoreCaseAndInterestId(String email, Long interestId);
+    void deleteByUser_EmailIgnoreCase(String email);
     List<UserInterest> findByUser_IdInOrderByInterestNameAsc(Collection<Long> userIds);
 }

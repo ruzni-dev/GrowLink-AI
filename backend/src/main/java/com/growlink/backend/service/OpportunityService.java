@@ -125,8 +125,8 @@ public class OpportunityService {
     public PagedResponse<OpportunityResponse> myOpportunities(String email, OpportunityStatus status, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.desc("id")));
         Page<Opportunity> opportunities = status == null
-                ? opportunityRepository.findByCreatedByEmailIgnoreCase(email, pageable)
-                : opportunityRepository.findByCreatedByEmailIgnoreCaseAndStatus(email, status, pageable);
+                ? opportunityRepository.findByCreatedBy_EmailIgnoreCase(email, pageable)
+                : opportunityRepository.findByCreatedBy_EmailIgnoreCaseAndStatus(email, status, pageable);
         return PagedResponse.from(opportunities.map(opportunity -> response(opportunity, email)));
     }
 
@@ -134,7 +134,7 @@ public class OpportunityService {
     public SavedOpportunityResponse save(String email, Long opportunityId) {
         User user = activeUser(email);
         Opportunity opportunity = findDiscoverable(opportunityId);
-        if (savedRepository.existsByUserEmailIgnoreCaseAndOpportunityId(email, opportunityId)) {
+        if (savedRepository.existsByUser_EmailIgnoreCaseAndOpportunityId(email, opportunityId)) {
             throw new DuplicateResourceException("This opportunity is already saved");
         }
         SavedOpportunity saved = new SavedOpportunity();
@@ -146,14 +146,14 @@ public class OpportunityService {
 
     @Transactional
     public void removeSaved(String email, Long opportunityId) {
-        SavedOpportunity saved = savedRepository.findByUserEmailIgnoreCaseAndOpportunityId(email, opportunityId)
+        SavedOpportunity saved = savedRepository.findByUser_EmailIgnoreCaseAndOpportunityId(email, opportunityId)
                 .orElseThrow(() -> missing("Saved opportunity"));
         savedRepository.delete(saved);
     }
 
     @Transactional(readOnly = true)
     public PagedResponse<SavedOpportunityResponse> saved(String email, int page, int size) {
-        Page<SavedOpportunity> savedItems = savedRepository.findByUserEmailIgnoreCase(email,
+        Page<SavedOpportunity> savedItems = savedRepository.findByUser_EmailIgnoreCase(email,
                 PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))));
         return PagedResponse.from(savedItems.map(item -> savedResponse(item, email)));
     }
@@ -162,7 +162,7 @@ public class OpportunityService {
     public OpportunityApplicationResponse track(String email, Long opportunityId, OpportunityApplicationRequest request) {
         User user = activeUser(email);
         Opportunity opportunity = findDiscoverable(opportunityId);
-        if (applicationRepository.existsByUserEmailIgnoreCaseAndOpportunityId(email, opportunityId)) {
+        if (applicationRepository.existsByUser_EmailIgnoreCaseAndOpportunityId(email, opportunityId)) {
             throw new DuplicateResourceException("Application tracking already exists for this opportunity");
         }
         OpportunityApplicationStatus initialStatus = request.status() == null
@@ -183,8 +183,8 @@ public class OpportunityService {
     public PagedResponse<OpportunityApplicationResponse> applications(String email, OpportunityApplicationStatus status, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.desc("id")));
         Page<OpportunityApplication> filtered = status == null
-            ? applicationRepository.findByUserEmailIgnoreCase(email, pageable)
-            : applicationRepository.findByUserEmailIgnoreCaseAndStatus(email, status, pageable);
+            ? applicationRepository.findByUser_EmailIgnoreCase(email, pageable)
+            : applicationRepository.findByUser_EmailIgnoreCaseAndStatus(email, status, pageable);
         return PagedResponse.from(filtered.map(application -> applicationResponse(application, email)));
     }
 
@@ -278,7 +278,7 @@ public class OpportunityService {
     }
 
     private OpportunityApplication ownedApplication(String email, Long id) {
-        return applicationRepository.findByIdAndUserEmailIgnoreCase(id, email).orElseThrow(() -> missing("Application tracking record"));
+        return applicationRepository.findByIdAndUser_EmailIgnoreCase(id, email).orElseThrow(() -> missing("Application tracking record"));
     }
 
     private User activeUser(String email) {

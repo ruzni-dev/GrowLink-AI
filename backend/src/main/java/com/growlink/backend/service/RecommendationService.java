@@ -258,23 +258,23 @@ public class RecommendationService {
 
     private RecommendationContext context(String email) {
         User user = activeUser(email);
-        UserProfile profile = profileRepository.findByUserEmailIgnoreCase(email).orElse(null);
-        RecommendationPreference preference = preferenceRepository.findByUserEmailIgnoreCase(email)
+        UserProfile profile = profileRepository.findByUser_EmailIgnoreCase(email).orElse(null);
+        RecommendationPreference preference = preferenceRepository.findByUser_EmailIgnoreCase(email)
                 .orElseGet(() -> new RecommendationPreference());
-        List<UserSkill> userSkills = userSkillRepository.findByUserEmailIgnoreCaseOrderBySkillNameAsc(email);
+        List<UserSkill> userSkills = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(email);
         Map<String, RecommendationContext.SkillFact> skills = userSkills.stream().collect(Collectors.toMap(
                 item -> MatchingText.normalize(item.getSkill().getName()),
                 item -> new RecommendationContext.SkillFact(item.getSkill().getName(), item.getSkill().getCategory(),
                         item.getProficiencyLevel().name(), item.getYearsOfExperience()),
                 (left, right) -> left, LinkedHashMap::new));
 
-        List<String> education = educationRepository.findByUserEmailIgnoreCaseOrderByStartYearDesc(email).stream()
+        List<String> education = educationRepository.findByUser_EmailIgnoreCaseOrderByStartYearDesc(email).stream()
                 .map(item -> join(item.getQualification(), item.getFieldOfStudy(), item.getInstitutionName(), item.getDescription()))
                 .filter(value -> !value.isBlank()).toList();
-        List<String> experience = experienceRepository.findByUserEmailIgnoreCaseOrderByStartDateDesc(email).stream()
+        List<String> experience = experienceRepository.findByUser_EmailIgnoreCaseOrderByStartDateDesc(email).stream()
                 .map(item -> join(item.getJobTitle(), item.getOrganization(), item.getDescription()))
                 .filter(value -> !value.isBlank()).toList();
-        Set<String> interests = userInterestRepository.findByUserEmailIgnoreCaseOrderByInterestNameAsc(email).stream()
+        Set<String> interests = userInterestRepository.findByUser_EmailIgnoreCaseOrderByInterestNameAsc(email).stream()
                 .map(UserInterest::getInterest).map(Interest::getName).collect(Collectors.toCollection(LinkedHashSet::new));
         interests.addAll(preference.getLearningInterests());
         String location = profile != null && profile.getLocation() != null && !profile.getLocation().isBlank()
@@ -286,7 +286,7 @@ public class RecommendationService {
     }
 
     private RecommendationPreference findOrCreatePreference(User user) {
-        return preferenceRepository.findByUserEmailIgnoreCase(user.getEmail()).orElseGet(() -> {
+        return preferenceRepository.findByUser_EmailIgnoreCase(user.getEmail()).orElseGet(() -> {
             RecommendationPreference preference = new RecommendationPreference();
             preference.setUser(user);
             return preferenceRepository.save(preference);

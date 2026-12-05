@@ -13,8 +13,8 @@ import java.util.Collection;
 import java.util.List;
 
 public interface OpportunityRepository extends JpaRepository<Opportunity, Long>, JpaSpecificationExecutor<Opportunity> {
-    Page<Opportunity> findByCreatedByEmailIgnoreCase(String email, Pageable pageable);
-    Page<Opportunity> findByCreatedByEmailIgnoreCaseAndStatus(String email, OpportunityStatus status, Pageable pageable);
+    Page<Opportunity> findByCreatedBy_EmailIgnoreCase(String email, Pageable pageable);
+    Page<Opportunity> findByCreatedBy_EmailIgnoreCaseAndStatus(String email, OpportunityStatus status, Pageable pageable);
 
     @Query("select distinct opportunity from Opportunity opportunity left join fetch opportunity.requiredSkills where opportunity.id in :ids")
     List<Opportunity> findWithRequiredSkillsByIdIn(@Param("ids") Collection<Long> ids);

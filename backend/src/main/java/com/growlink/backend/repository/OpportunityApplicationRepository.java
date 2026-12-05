@@ -10,9 +10,9 @@ import com.growlink.backend.entity.OpportunityApplication;
 import com.growlink.backend.entity.OpportunityApplicationStatus;
 
 public interface OpportunityApplicationRepository extends JpaRepository<OpportunityApplication, Long> {
-    Optional<OpportunityApplication> findByUserEmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
-    boolean existsByUserEmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
-    Page<OpportunityApplication> findByUserEmailIgnoreCase(String email, Pageable pageable);
-    Page<OpportunityApplication> findByUserEmailIgnoreCaseAndStatus(String email, OpportunityApplicationStatus status, Pageable pageable);
-    Optional<OpportunityApplication> findByIdAndUserEmailIgnoreCase(Long id, String email);
+    Optional<OpportunityApplication> findByUser_EmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
+    boolean existsByUser_EmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
+    Page<OpportunityApplication> findByUser_EmailIgnoreCase(String email, Pageable pageable);
+    Page<OpportunityApplication> findByUser_EmailIgnoreCaseAndStatus(String email, OpportunityApplicationStatus status, Pageable pageable);
+    Optional<OpportunityApplication> findByIdAndUser_EmailIgnoreCase(Long id, String email);
 }
