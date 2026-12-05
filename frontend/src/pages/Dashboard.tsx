@@ -1,14 +1,62 @@
-import { useAuth } from '../context/useAuth';
+import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { useAuth } from '../context/useAuth';
+import { mentorshipService } from '../services/mentorshipService';
+import { opportunityService } from '../services/opportunityService';
 
 type DashboardProps = { onNavigate: (path: string) => void };
+type Snapshot = { applications?: number; saved?: number; mentorship?: number };
 
 export function Dashboard({ onNavigate }: DashboardProps) {
-  const { user, signOut } = useAuth();
+  const { user, token, signOut } = useAuth();
+  const [snapshot, setSnapshot] = useState<Snapshot>({});
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    void Promise.allSettled([
+      opportunityService.applications(token), opportunityService.saved(token),
+      mentorshipService.sentRequests(token), mentorshipService.receivedRequests(token),
+    ]).then(([applications, saved, sent, received]) => {
+      if (!active) return;
+      const next: Snapshot = {};
+      if (applications.status === 'fulfilled') next.applications = applications.value.totalElements;
+      if (saved.status === 'fulfilled') next.saved = saved.value.totalElements;
+      if (sent.status === 'fulfilled' || received.status === 'fulfilled') {
+        next.mentorship = (sent.status === 'fulfilled' ? sent.value.totalElements : 0) + (received.status === 'fulfilled' ? received.value.totalElements : 0);
+      }
+      setSnapshot(next);
+      setSummaryError(Object.keys(next).length < 3);
+      setSummaryLoading(false);
+    });
+    return () => { active = false; };
+  }, [token]);
+
   async function handleSignOut() {
     await signOut();
     onNavigate('/');
   }
 
-  return <main className="dashboard-page"><header className="dashboard-nav"><a className="brand" href="/" onClick={() => onNavigate('/')}><span className="brand__mark"><span>G</span></span><span className="brand__name">GrowLink <em>AI</em></span></a><div className="dashboard-nav__user"><a className="dashboard-nav__profile" href="/profile" onClick={(event) => { event.preventDefault(); onNavigate('/profile'); }}>Edit profile</a><span className="dashboard-nav__avatar">{user?.fullName.slice(0, 2).toUpperCase()}</span><span>{user?.fullName}</span><button type="button" onClick={handleSignOut}>Sign out</button></div></header><div className="shell dashboard-content"><div className="dashboard-welcome"><div><p className="eyebrow">Your community space</p><h1>Good to have you here, {user?.fullName.split(' ')[0]}.</h1><p>Your dashboard is ready for the next chapter of your GrowLink AI journey.</p></div><div className="dashboard-welcome__badge"><Icon name="spark" size={18} /> {user?.status === 'PENDING_APPROVAL' ? 'Review in progress' : 'Profile active'}</div></div><div className="dashboard-grid"><section className="dashboard-card dashboard-card--feature"><span className="dashboard-card__icon">✦</span><p className="eyebrow">Your profile</p><h2>Make your first meaningful connection.</h2><p>Complete your profile so the right people can discover your skills, experience and interests.</p><button className="button button--primary" type="button" onClick={() => onNavigate('/profile')}>Build your profile <Icon name="arrow" size={16} /></button><button className="button button--light" type="button" onClick={() => onNavigate('/my-mentorship')}>My mentorship <Icon name="arrow" size={16} /></button></section><section className="dashboard-card"><p className="eyebrow">Profile snapshot</p><h2>{user?.role === 'USER' ? 'Community member' : user?.role}</h2><dl className="dashboard-details"><div><dt>Email</dt><dd>{user?.email}</dd></div><div><dt>Location</dt><dd>{user?.location}</dd></div><div><dt>Account status</dt><dd>{user?.status.replace('_', ' ').toLowerCase()}</dd></div></dl></section></div></div></main>;
+  const firstName = user?.fullName.trim().split(/\s+/)[0] || 'there';
+  const accountStatus = user?.status === 'PENDING_APPROVAL' ? 'Account review pending' : user?.status === 'SUSPENDED' ? 'Account suspended' : 'Account active';
+  const actions = [
+    { icon: '⌕', title: 'Discover talent', copy: 'Find people who can help you move forward.', path: '/talents', label: 'Explore people' },
+    { icon: '✳', title: 'Find a mentor', copy: 'Connect with someone ready to share their experience.', path: '/mentors', label: 'Explore mentors' },
+    { icon: '↗', title: 'Explore opportunities', copy: 'Browse jobs, learning, scholarships and volunteering.', path: '/opportunities', label: 'Browse opportunities' },
+  ];
+
+  return <main className="dashboard-page">
+    <header className="dashboard-nav"><a className="brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/'); }}><span className="brand__mark"><span>G</span></span><span className="brand__name">GrowLink <em>AI</em></span></a><nav className="dashboard-nav__links" aria-label="Member navigation"><button type="button" onClick={() => onNavigate('/talents')}>Discover</button><button type="button" onClick={() => onNavigate('/opportunities')}>Opportunities</button><button type="button" onClick={() => onNavigate('/recommendations')}>For you</button></nav><div className="dashboard-nav__user"><button className="dashboard-nav__profile" type="button" onClick={() => onNavigate('/profile')}>My profile</button><span className="dashboard-nav__avatar" aria-hidden="true">{user?.fullName.slice(0, 2).toUpperCase()}</span><span>{user?.fullName}</span><button type="button" onClick={() => void handleSignOut()}>Sign out</button></div></header>
+    <div className="shell dashboard-content">
+      <div className="dashboard-welcome"><div><p className="eyebrow">YOUR GROWLINK SPACE</p><h1>Welcome back, {firstName}.</h1><p>Pick up where you left off or find your next connection.</p></div><div className={`dashboard-welcome__badge dashboard-welcome__badge--${user?.status?.toLowerCase()}`}><span aria-hidden="true">●</span>{accountStatus}</div></div>
+      {user?.status === 'SUSPENDED' && <div className="dashboard-notice" role="status">Your account is currently suspended. Contact the GrowLink team if you believe this is a mistake.</div>}
+      <section className="dashboard-activity" aria-label="Your activity"><div className="dashboard-activity__heading"><div><p className="eyebrow">YOUR ACTIVITY</p><h2>Your progress, at a glance</h2></div>{summaryError && <span className="dashboard-activity__note">Some activity could not be loaded.</span>}</div><div className="dashboard-metrics">
+        {[['Applications', snapshot.applications, '/application-tracker', 'Track submitted opportunities'], ['Saved opportunities', snapshot.saved, '/saved-opportunities', 'Pick up something you bookmarked'], ['Mentorship requests', snapshot.mentorship, '/my-mentorship', 'View requests and connections']].map(([label, value, path, hint]) => <button className="dashboard-metric" key={String(label)} type="button" onClick={() => onNavigate(String(path))}><span className="dashboard-metric__label">{label}</span><strong>{summaryLoading ? '–' : value ?? '—'}</strong><span className="dashboard-metric__hint">{summaryLoading ? 'Loading your activity' : hint}</span></button>)}
+      </div></section>
+      <section className="dashboard-next"><div className="dashboard-next__heading"><div><p className="eyebrow">A GOOD NEXT STEP</p><h2>Where would you like to start?</h2></div><button className="dashboard-text-link" type="button" onClick={() => onNavigate('/profile')}>Update your profile <Icon name="arrow" size={15} /></button></div><div className="dashboard-action-grid">{actions.map((action) => <article className="dashboard-action" key={action.path}><span className="dashboard-action__icon" aria-hidden="true">{action.icon}</span><h3>{action.title}</h3><p>{action.copy}</p><button type="button" onClick={() => onNavigate(action.path)}>{action.label}<Icon name="arrow" size={15} /></button></article>)}</div></section>
+      <section className="dashboard-profile-strip"><div><p className="eyebrow">YOUR PROFILE</p><h2>Help the right people find you.</h2><p>Add your skills, experience and interests to make your public profile more useful.</p></div><button className="button button--primary" type="button" onClick={() => onNavigate('/profile')}>Edit my profile <Icon name="arrow" size={16} /></button></section>
+    </div>
+  </main>;
 }

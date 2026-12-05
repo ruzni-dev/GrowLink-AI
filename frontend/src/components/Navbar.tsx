@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { useAuth } from '../context/useAuth';
 
 const links = [
   { label: 'Home', href: '#home' },
@@ -13,6 +14,7 @@ const links = [
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isLoading } = useAuth();
 
   const closeMenu = () => setIsOpen(false);
 
@@ -31,14 +33,18 @@ export function Navbar() {
             </a>
           ))}
           <div className="site-nav__mobile-actions">
-            <a className="button button--ghost" href="/login" onClick={closeMenu}>Log In</a>
-            <a className="button button--dark" href="/register" onClick={closeMenu}>Get Started <Icon name="arrow" size={16} /></a>
+            {user ? <a className="button button--dark" href="/dashboard" onClick={closeMenu}>My space <Icon name="arrow" size={16} /></a> : <>
+              <a className="button button--ghost" href="/login" onClick={closeMenu}>Log In</a>
+              <a className="button button--dark" href="/register" onClick={closeMenu}>Get Started <Icon name="arrow" size={16} /></a>
+            </>}
           </div>
         </nav>
 
         <div className="site-nav__actions">
-          <a className="button button--ghost" href="/login">Log In</a>
-          <a className="button button--dark" href="/register">Get Started <Icon name="arrow" size={16} /></a>
+          {!isLoading && (user ? <a className="button button--dark" href="/dashboard">My space <Icon name="arrow" size={16} /></a> : <>
+            <a className="button button--ghost" href="/login">Log In</a>
+            <a className="button button--dark" href="/register">Get Started <Icon name="arrow" size={16} /></a>
+          </>)}
         </div>
 
         <button className="site-nav__menu" type="button" aria-label={isOpen ? 'Close menu' : 'Open menu'} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>

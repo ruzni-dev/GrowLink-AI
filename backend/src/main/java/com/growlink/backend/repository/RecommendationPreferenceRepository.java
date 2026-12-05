@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.growlink.backend.entity.RecommendationPreference;
 
 public interface RecommendationPreferenceRepository extends JpaRepository<RecommendationPreference, Long> {
-    Optional<RecommendationPreference> findByUser_EmailIgnoreCase(String email);
+    Optional<RecommendationPreference> findByUser_Email(String email);
 }

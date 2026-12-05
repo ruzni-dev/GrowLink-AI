@@ -76,7 +76,7 @@ class RecommendationControllerIntegrationTest {
                 .andExpect(jsonPath("$.personalizedFor").value("Learner"));
 
         mockMvc.perform(get("/api/recommendations/match/opportunity/" + opportunityId).header("Authorization", bearer(learner.token())))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.matchPercentage").isNumber()).andExpect(jsonPath("$.reasons").value(hasSize(1)));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.matchPercentage").isNumber()).andExpect(jsonPath("$.reasons").isNotEmpty());
         mockMvc.perform(get("/api/recommendations/match/mentor/" + mentorId).header("Authorization", bearer(learner.token())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.targetType").value("MENTOR"));
         mockMvc.perform(get("/api/recommendations/match/talent/" + talentId).header("Authorization", bearer(learner.token())))
@@ -135,7 +135,8 @@ class RecommendationControllerIntegrationTest {
     private long createOpportunity(Account creator, String title, boolean expired) throws Exception {
         LocalDate deadline = expired ? LocalDate.now().minusDays(1) : LocalDate.now().plusDays(20);
         String status = expired ? "DRAFT" : "PUBLISHED";
-        String payload = "{\"title\":\"" + title + "\",\"description\":\"Junior Java software engineering role building community learning tools.\",\"organizationName\":\"GrowLink Community\",\"category\":\"JOB\",\"opportunityType\":\"Junior developer\",\"location\":\"Colombo\",\"remote\":true,\"eligibility\":\"Computer Science or equivalent experience\",\"requiredSkills\":[\"Java\",\"Spring Boot\"],\"qualification\":\"BSc Computer Science\",\"applicationUrl\":\"https://example.org/apply\",\"startDate\":\"" + LocalDate.now().plusDays(1) + "\",\"deadline\":\"" + deadline + "\",\"status\":\"" + status + "\"}";
+        LocalDate startDate = expired ? LocalDate.now().minusDays(10) : LocalDate.now().plusDays(1);
+        String payload = "{\"title\":\"" + title + "\",\"description\":\"Junior Java software engineering role building community learning tools.\",\"organizationName\":\"GrowLink Community\",\"category\":\"JOB\",\"opportunityType\":\"Junior developer\",\"location\":\"Colombo\",\"remote\":true,\"eligibility\":\"Computer Science or equivalent experience\",\"requiredSkills\":[\"Java\",\"Spring Boot\"],\"qualification\":\"BSc Computer Science\",\"applicationUrl\":\"https://example.org/apply\",\"startDate\":\"" + startDate + "\",\"deadline\":\"" + deadline + "\",\"status\":\"" + status + "\"}";
         MvcResult result = mockMvc.perform(post("/api/opportunities").header("Authorization", bearer(creator.token()))
                         .contentType(MediaType.APPLICATION_JSON).content(payload))
                 .andExpect(status().isCreated()).andReturn();

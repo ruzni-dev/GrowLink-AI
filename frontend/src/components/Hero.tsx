@@ -14,7 +14,7 @@ export function Hero() {
               Join Our Community
             </a>
           </div>
-          <div className="hero-trust"><span className="hero-trust__avatars"><i>AR</i><i>DM</i><i>PN</i><b>+</b></span><span>Connecting people. Empowering communities.<br />Creating opportunities.</span></div>
+          <div className="hero-trust"><span className="hero-trust__signal" aria-hidden="true">✳</span><span>Starting in Vavuniya, Sri Lanka.<br />Built for people and communities to grow together.</span></div>
         </div>
 
         <div className="hero-visual reveal-up" aria-label="A visual network of people, skills and opportunities">
@@ -30,7 +30,7 @@ export function Hero() {
             <div className="hero-network__node hero-network__node--right"><span>◉</span><small>People</small></div>
             <div className="hero-network__node hero-network__node--bottom"><span>◇</span><small>Opportunity</small></div>
           </div>
-          <div className="floating-card floating-card--top"><span className="floating-card__icon floating-card__icon--green">✦</span><span><b>Knowledge shared</b><small>3,240 connections today</small></span></div>
+          <div className="floating-card floating-card--top"><span className="floating-card__icon floating-card__icon--green">✦</span><span><b>Knowledge shared</b><small>Learn from people around you</small></span></div>
           <div className="floating-card floating-card--bottom"><span className="floating-card__icon floating-card__icon--orange">↗</span><span><b>New opportunity</b><small>Community mentor needed</small></span><Icon name="arrow" size={15} /></div>
         </div>
       </div>

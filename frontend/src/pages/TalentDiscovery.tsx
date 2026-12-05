@@ -7,9 +7,15 @@ type TalentDiscoveryProps = { onNavigate: (path: string) => void };
 type Filters = { name: string; skill: string; category: string; location: string; proficiencyLevel: string; minimumExperience: string; education: string };
 const emptyFilters: Filters = { name: '', skill: '', category: '', location: '', proficiencyLevel: '', minimumExperience: '', education: '' };
 
+function initialSearch() {
+  const category = new URLSearchParams(window.location.search).get('category') || '';
+  return { filters: { ...emptyFilters, category }, query: { page: 0, size: 12, sortBy: 'name', ...(category ? { category } : {}) } as TalentSearchParams };
+}
+
 export function TalentDiscovery({ onNavigate }: TalentDiscoveryProps) {
-  const [filters, setFilters] = useState(emptyFilters);
-  const [query, setQuery] = useState<TalentSearchParams>({ page: 0, size: 12, sortBy: 'name' });
+  const [initial] = useState(initialSearch);
+  const [filters, setFilters] = useState(initial.filters);
+  const [query, setQuery] = useState<TalentSearchParams>(initial.query);
   const [categories, setCategories] = useState<TalentCategory[]>(TALENT_CATEGORY_OPTIONS);
   const [results, setResults] = useState<TalentPage>();
   const [loading, setLoading] = useState(true);

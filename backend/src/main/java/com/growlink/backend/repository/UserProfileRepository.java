@@ -8,6 +8,6 @@ import com.growlink.backend.entity.UserProfile;
 
 public interface UserProfileRepository extends JpaRepository<UserProfile, Long> {
     long countByVisibility(com.growlink.backend.entity.ProfileVisibility visibility);
-    Optional<UserProfile> findByUser_EmailIgnoreCase(String email);
+    Optional<UserProfile> findByUser_Email(String email);
     List<UserProfile> findByUser_IdIn(Collection<Long> userIds);
 }

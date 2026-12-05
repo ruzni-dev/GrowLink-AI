@@ -10,7 +10,7 @@
 ## Local setup
 
 1. Create a MySQL database named `growlink_ai`. Do not use a production database for local testing.
-2. Set `DB_USERNAME`, `DB_PASSWORD`, and a fresh `JWT_SECRET` in the shell that will run Spring Boot. Generate a Base64 secret with `openssl rand -base64 48`; never reuse the sample placeholder.
+2. Set `DB_USERNAME`, `DB_PASSWORD`, and a fresh `JWT_SECRET` in the shell that will run Spring Boot. Generate a Base64 secret with `openssl rand -base64 48`; do not reuse signing keys across environments.
 3. In `backend`, run `./mvnw spring-boot:run` (Windows PowerShell: `.\mvnw.cmd spring-boot:run`). The default `dev` profile uses Hibernate `update` for local development only.
 4. In `frontend`, run `npm ci`, then `npm run dev`. Vite proxies `/api` to `http://localhost:8080` for development only.
 

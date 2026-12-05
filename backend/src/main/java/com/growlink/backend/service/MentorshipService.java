@@ -84,8 +84,8 @@ public class MentorshipService {
         MentorshipOffer offer = offerRepository.findOne(MentorshipSpecifications.publicOffers(null, null, null)
                 .and((root, query, builder) -> builder.equal(root.get("id"), id)))
                 .orElseThrow(() -> missing("Mentorship offer"));
-        UserProfile profile = profileRepository.findByUser_EmailIgnoreCase(offer.getMentor().getEmail()).orElseThrow(() -> missing("Mentorship offer"));
-        List<UserSkill> skills = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(offer.getMentor().getEmail());
+        UserProfile profile = profileRepository.findByUser_Email(offer.getMentor().getEmail()).orElseThrow(() -> missing("Mentorship offer"));
+        List<UserSkill> skills = userSkillRepository.findByUser_EmailOrderBySkillNameAsc(offer.getMentor().getEmail());
         return offerResponse(offer, profile, skills);
     }
 
@@ -96,8 +96,8 @@ public class MentorshipService {
         if (!isPublic(mentor)) throw missing("Mentor");
         List<MentorshipOffer> offers = offerRepository.findByMentor_IdAndStatusOrderByCreatedAtDesc(mentorId, MentorshipOfferStatus.ACTIVE);
         if (offers.isEmpty()) throw missing("Mentor");
-        UserProfile profile = profileRepository.findByUser_EmailIgnoreCase(mentor.getEmail()).orElseThrow(() -> missing("Mentor"));
-        List<UserSkill> skills = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(mentor.getEmail());
+        UserProfile profile = profileRepository.findByUser_Email(mentor.getEmail()).orElseThrow(() -> missing("Mentor"));
+        List<UserSkill> skills = userSkillRepository.findByUser_EmailOrderBySkillNameAsc(mentor.getEmail());
         return offers.stream().map(offer -> offerResponse(offer, profile, skills)).toList();
     }
 
@@ -137,8 +137,8 @@ public class MentorshipService {
     public PagedResponse<MentorshipOfferResponse> myOffers(String email, MentorshipOfferStatus status, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.desc("id")));
         Page<MentorshipOffer> offers = status == null
-                ? offerRepository.findByMentor_EmailIgnoreCase(email, pageable)
-                : offerRepository.findByMentor_EmailIgnoreCaseAndStatus(email, status, pageable);
+                ? offerRepository.findByMentor_Email(email, pageable)
+                : offerRepository.findByMentor_EmailAndStatus(email, status, pageable);
         Map<Long, UserProfile> profiles = profilesFor(offers.getContent().stream().map(MentorshipOffer::getMentor).toList());
         Map<Long, List<UserSkill>> skills = skillsFor(offers.getContent().stream().map(MentorshipOffer::getMentor).toList());
         return PagedResponse.from(offers.map(offer -> offerResponse(offer, profiles.get(offer.getMentor().getId()),
@@ -220,7 +220,7 @@ public class MentorshipService {
         if (request.preferredMode() != MentorshipMode.ONLINE && isBlank(request.location())) {
             throw new InvalidProfileDataException("A location is required for in-person mentorship");
         }
-        List<UserSkill> assignments = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(mentor.getEmail());
+        List<UserSkill> assignments = userSkillRepository.findByUser_EmailOrderBySkillNameAsc(mentor.getEmail());
         Map<Long, UserSkill> assignmentsBySkill = assignments.stream()
                 .collect(Collectors.toMap(item -> item.getSkill().getId(), Function.identity()));
         if (!assignmentsBySkill.keySet().containsAll(request.skillIds())) {
@@ -275,7 +275,7 @@ public class MentorshipService {
     }
 
     private boolean isPublic(User user) {
-        return profileRepository.findByUser_EmailIgnoreCase(user.getEmail())
+        return profileRepository.findByUser_Email(user.getEmail())
                 .map(UserProfile::getVisibility).orElse(ProfileVisibility.PRIVATE) == ProfileVisibility.PUBLIC;
     }
 
@@ -288,8 +288,8 @@ public class MentorshipService {
     }
 
     private MentorshipOfferResponse ownOfferResponse(MentorshipOffer offer) {
-        UserProfile profile = profileRepository.findByUser_EmailIgnoreCase(offer.getMentor().getEmail()).orElse(null);
-        List<UserSkill> skills = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(offer.getMentor().getEmail());
+        UserProfile profile = profileRepository.findByUser_Email(offer.getMentor().getEmail()).orElse(null);
+        List<UserSkill> skills = userSkillRepository.findByUser_EmailOrderBySkillNameAsc(offer.getMentor().getEmail());
         return offerResponse(offer, profile, skills);
     }
 

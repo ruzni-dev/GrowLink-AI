@@ -79,7 +79,10 @@ public class OpportunityMatchingStrategy {
         Set<String> preferences = new LinkedHashSet<>(context.categories());
         preferences.addAll(context.interests());
         if (preferences.isEmpty()) return null;
-        Set<String> categoryTerms = Set.of(enumValue, label, categoryAlias(enumValue));
+        Set<String> categoryTerms = new LinkedHashSet<>();
+        categoryTerms.add(enumValue);
+        categoryTerms.add(label);
+        categoryTerms.add(categoryAlias(enumValue));
         return MatchingText.textOverlap(String.join(" ", categoryTerms), preferences);
     }
 

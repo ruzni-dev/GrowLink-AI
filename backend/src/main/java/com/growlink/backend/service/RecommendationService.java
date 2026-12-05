@@ -225,8 +225,10 @@ public class RecommendationService {
                     MatchingAnalysis analysis = gap.analysis();
                     Double interest = MatchingText.textOverlap(gap.name(), context.interests());
                     Double goal = MatchingText.textOverlap(gap.name(), context.learningGoals());
-                    Map<MatchingDimension, Double> scores = new java.util.EnumMap<>(analysis.scores());
-                    Map<MatchingDimension, String> evidence = new java.util.EnumMap<>(analysis.evidence());
+                    Map<MatchingDimension, Double> scores = new java.util.EnumMap<>(MatchingDimension.class);
+                    scores.putAll(analysis.scores());
+                    Map<MatchingDimension, String> evidence = new java.util.EnumMap<>(MatchingDimension.class);
+                    evidence.putAll(analysis.evidence());
                     if (interest != null) {
                         scores.put(MatchingDimension.INTEREST, interest);
                         if (interest > 0) evidence.put(MatchingDimension.INTEREST, "This skill relates to an interest you selected.");
@@ -258,23 +260,23 @@ public class RecommendationService {
 
     private RecommendationContext context(String email) {
         User user = activeUser(email);
-        UserProfile profile = profileRepository.findByUser_EmailIgnoreCase(email).orElse(null);
-        RecommendationPreference preference = preferenceRepository.findByUser_EmailIgnoreCase(email)
+        UserProfile profile = profileRepository.findByUser_Email(email).orElse(null);
+        RecommendationPreference preference = preferenceRepository.findByUser_Email(email)
                 .orElseGet(() -> new RecommendationPreference());
-        List<UserSkill> userSkills = userSkillRepository.findByUser_EmailIgnoreCaseOrderBySkillNameAsc(email);
+        List<UserSkill> userSkills = userSkillRepository.findByUser_EmailOrderBySkillNameAsc(email);
         Map<String, RecommendationContext.SkillFact> skills = userSkills.stream().collect(Collectors.toMap(
                 item -> MatchingText.normalize(item.getSkill().getName()),
                 item -> new RecommendationContext.SkillFact(item.getSkill().getName(), item.getSkill().getCategory(),
                         item.getProficiencyLevel().name(), item.getYearsOfExperience()),
                 (left, right) -> left, LinkedHashMap::new));
 
-        List<String> education = educationRepository.findByUser_EmailIgnoreCaseOrderByStartYearDesc(email).stream()
+        List<String> education = educationRepository.findByUser_EmailOrderByStartYearDesc(email).stream()
                 .map(item -> join(item.getQualification(), item.getFieldOfStudy(), item.getInstitutionName(), item.getDescription()))
                 .filter(value -> !value.isBlank()).toList();
-        List<String> experience = experienceRepository.findByUser_EmailIgnoreCaseOrderByStartDateDesc(email).stream()
+        List<String> experience = experienceRepository.findByUser_EmailOrderByStartDateDesc(email).stream()
                 .map(item -> join(item.getJobTitle(), item.getOrganization(), item.getDescription()))
                 .filter(value -> !value.isBlank()).toList();
-        Set<String> interests = userInterestRepository.findByUser_EmailIgnoreCaseOrderByInterestNameAsc(email).stream()
+        Set<String> interests = userInterestRepository.findByUser_EmailOrderByInterestNameAsc(email).stream()
                 .map(UserInterest::getInterest).map(Interest::getName).collect(Collectors.toCollection(LinkedHashSet::new));
         interests.addAll(preference.getLearningInterests());
         String location = profile != null && profile.getLocation() != null && !profile.getLocation().isBlank()
@@ -286,7 +288,7 @@ public class RecommendationService {
     }
 
     private RecommendationPreference findOrCreatePreference(User user) {
-        return preferenceRepository.findByUser_EmailIgnoreCase(user.getEmail()).orElseGet(() -> {
+        return preferenceRepository.findByUser_Email(user.getEmail()).orElseGet(() -> {
             RecommendationPreference preference = new RecommendationPreference();
             preference.setUser(user);
             return preferenceRepository.save(preference);

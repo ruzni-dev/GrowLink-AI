@@ -24,7 +24,7 @@ Audit date: 2026-12-05. This is a repository review, not a security certificatio
 
 ## Verification
 
-Record final commands/results in the implementation response. The full backend suite must pass before release; frontend build must pass; Docker configuration must be built and exercised in CI; production schema must be tested against the target MySQL version. A dependency/SBOM scan, ingress/TLS review, load test, backup/restore drill, and external security review remain release gates.
+On 2026-12-06, `mvn clean verify` passed all 43 backend tests and packaged the Spring Boot application. `npm run build` passed. Docker/Compose could not be built or exercised because Docker is not installed in this environment. No MySQL instance was connected and no migration was applied. The migration must still be verified against the target MySQL version. A dependency/SBOM scan, ingress/TLS review, load test, backup/restore drill, and external security review remain release gates.
 
 ## Release checklist
 

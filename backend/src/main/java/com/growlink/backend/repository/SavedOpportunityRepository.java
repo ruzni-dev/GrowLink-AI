@@ -9,8 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.growlink.backend.entity.SavedOpportunity;
 
 public interface SavedOpportunityRepository extends JpaRepository<SavedOpportunity, Long> {
-    Optional<SavedOpportunity> findByUser_EmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
-    boolean existsByUser_EmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
-    void deleteByUser_EmailIgnoreCaseAndOpportunityId(String email, Long opportunityId);
-    Page<SavedOpportunity> findByUser_EmailIgnoreCase(String email, Pageable pageable);
+    Optional<SavedOpportunity> findByUser_EmailAndOpportunityId(String email, Long opportunityId);
+    boolean existsByUser_EmailAndOpportunityId(String email, Long opportunityId);
+    void deleteByUser_EmailAndOpportunityId(String email, Long opportunityId);
+    Page<SavedOpportunity> findByUser_Email(String email, Pageable pageable);
 }
