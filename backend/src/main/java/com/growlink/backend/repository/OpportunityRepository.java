@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface OpportunityRepository extends JpaRepository<Opportunity, Long>, JpaSpecificationExecutor<Opportunity> {
+    long countByStatus(OpportunityStatus status);
     Page<Opportunity> findByCreatedBy_Email(String email, Pageable pageable);
     Page<Opportunity> findByCreatedBy_EmailAndStatus(String email, OpportunityStatus status, Pageable pageable);
 

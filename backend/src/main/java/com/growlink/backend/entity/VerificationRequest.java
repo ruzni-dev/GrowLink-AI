@@ -20,6 +20,14 @@ public class VerificationRequest {
     private Instant reviewedAt;
     @PrePersist void onCreate(){ submittedAt=Instant.now(); }
     protected VerificationRequest() {}
+    public VerificationRequest(User user, VerificationType verificationType, String claimTitle, String description, String evidenceReference) {
+        this.user = user;
+        this.verificationType = verificationType;
+        this.claimTitle = claimTitle;
+        this.description = description;
+        this.evidenceReference = evidenceReference;
+        this.status = VerificationStatus.PENDING;
+    }
     public Long getId(){return id;} public User getUser(){return user;} public VerificationType getVerificationType(){return verificationType;} public String getClaimTitle(){return claimTitle;} public String getDescription(){return description;} public String getEvidenceReference(){return evidenceReference;} public VerificationStatus getStatus(){return status;} public User getReviewedBy(){return reviewedBy;} public String getReviewNotes(){return reviewNotes;} public Instant getSubmittedAt(){return submittedAt;} public Instant getReviewedAt(){return reviewedAt;}
     public void setUser(User value){user=value;} public void setVerificationType(VerificationType value){verificationType=value;} public void setClaimTitle(String value){claimTitle=value;} public void setDescription(String value){description=value;} public void setEvidenceReference(String value){evidenceReference=value;} public void review(VerificationStatus value, User admin, String notes){status=value;reviewedBy=admin;reviewNotes=notes;reviewedAt=Instant.now();}
 }

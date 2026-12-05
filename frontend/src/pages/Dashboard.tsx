@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
+import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../context/useAuth';
 import { mentorshipService } from '../services/mentorshipService';
 import { opportunityService } from '../services/opportunityService';
+import { recommendationService, type RecommendationDashboard } from '../services/recommendationService';
+import { verificationService } from '../services/verificationService';
 
 type DashboardProps = { onNavigate: (path: string) => void };
-type Snapshot = { applications?: number; saved?: number; mentorship?: number };
+type Snapshot = { applications?: number; saved?: number; mentorship?: number; verifications?: number };
 
 export function Dashboard({ onNavigate }: DashboardProps) {
-  const { user, token, signOut } = useAuth();
+  const { user, token } = useAuth();
   const [snapshot, setSnapshot] = useState<Snapshot>({});
+  const [recs, setRecs] = useState<RecommendationDashboard | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState(false);
 
@@ -17,46 +21,242 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     if (!token) return;
     let active = true;
     void Promise.allSettled([
-      opportunityService.applications(token), opportunityService.saved(token),
-      mentorshipService.sentRequests(token), mentorshipService.receivedRequests(token),
-    ]).then(([applications, saved, sent, received]) => {
+      opportunityService.applications(token),
+      opportunityService.saved(token),
+      mentorshipService.sentRequests(token),
+      mentorshipService.receivedRequests(token),
+      verificationService.myVerifications(token),
+      recommendationService.dashboard(token),
+    ]).then(([applications, saved, sent, received, verifications, recDash]) => {
       if (!active) return;
       const next: Snapshot = {};
       if (applications.status === 'fulfilled') next.applications = applications.value.totalElements;
       if (saved.status === 'fulfilled') next.saved = saved.value.totalElements;
       if (sent.status === 'fulfilled' || received.status === 'fulfilled') {
-        next.mentorship = (sent.status === 'fulfilled' ? sent.value.totalElements : 0) + (received.status === 'fulfilled' ? received.value.totalElements : 0);
+        next.mentorship =
+          (sent.status === 'fulfilled' ? sent.value.totalElements : 0) +
+          (received.status === 'fulfilled' ? received.value.totalElements : 0);
       }
+      if (verifications.status === 'fulfilled') next.verifications = verifications.value.length;
+      if (recDash.status === 'fulfilled') setRecs(recDash.value);
+
       setSnapshot(next);
-      setSummaryError(Object.keys(next).length < 3);
+      setSummaryError(applications.status === 'rejected' && saved.status === 'rejected');
       setSummaryLoading(false);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [token]);
 
-  async function handleSignOut() {
-    await signOut();
-    onNavigate('/');
-  }
-
   const firstName = user?.fullName.trim().split(/\s+/)[0] || 'there';
-  const accountStatus = user?.status === 'PENDING_APPROVAL' ? 'Account review pending' : user?.status === 'SUSPENDED' ? 'Account suspended' : 'Account active';
+  const accountStatus =
+    user?.status === 'PENDING_APPROVAL'
+      ? 'Account review pending'
+      : user?.status === 'SUSPENDED'
+        ? 'Account suspended'
+        : 'Account active';
+
   const actions = [
-    { icon: '⌕', title: 'Discover talent', copy: 'Find people who can help you move forward.', path: '/talents', label: 'Explore people' },
-    { icon: '✳', title: 'Find a mentor', copy: 'Connect with someone ready to share their experience.', path: '/mentors', label: 'Explore mentors' },
-    { icon: '↗', title: 'Explore opportunities', copy: 'Browse jobs, learning, scholarships and volunteering.', path: '/opportunities', label: 'Browse opportunities' },
+    {
+      icon: 'search',
+      title: 'Discover Talent',
+      copy: 'Find verified educators, technologists, coaches, and peers across the network.',
+      path: '/talents',
+      label: 'Explore people',
+    },
+    {
+      icon: 'users',
+      title: 'Mentorship Hub',
+      copy: 'Request 1-on-1 mentorship or publish your own expertise offer for learners.',
+      path: '/mentors',
+      label: 'Explore mentors',
+    },
+    {
+      icon: 'briefcase',
+      title: 'Opportunities & Civic Work',
+      copy: 'Apply for internships, scholarships, trainings, hackathons, and volunteering.',
+      path: '/opportunities',
+      label: 'Browse opportunities',
+    },
+    {
+      icon: 'spark',
+      title: 'AI Match Insights',
+      copy: 'View explainable matches and skill gaps tailored to your skills and goals.',
+      path: '/recommendations',
+      label: 'Open AI recommendations',
+    },
+    {
+      icon: 'award',
+      title: 'Manage My Mentorship',
+      copy: 'Review incoming learner requests, sent requests, and active mentorship offers.',
+      path: '/my-mentorship',
+      label: 'Open mentorship space',
+    },
+    {
+      icon: 'layers',
+      title: 'My Listings & Tracker',
+      copy: 'Manage opportunities you published or track your personal application progress.',
+      path: '/my-opportunities',
+      label: 'Manage listings',
+    },
   ];
 
-  return <main className="dashboard-page">
-    <header className="dashboard-nav"><a className="brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/'); }}><span className="brand__mark"><span>G</span></span><span className="brand__name">GrowLink <em>AI</em></span></a><nav className="dashboard-nav__links" aria-label="Member navigation"><button type="button" onClick={() => onNavigate('/talents')}>Discover</button><button type="button" onClick={() => onNavigate('/opportunities')}>Opportunities</button><button type="button" onClick={() => onNavigate('/recommendations')}>For you</button></nav><div className="dashboard-nav__user"><button className="dashboard-nav__profile" type="button" onClick={() => onNavigate('/profile')}>My profile</button><span className="dashboard-nav__avatar" aria-hidden="true">{user?.fullName.slice(0, 2).toUpperCase()}</span><span>{user?.fullName}</span><button type="button" onClick={() => void handleSignOut()}>Sign out</button></div></header>
-    <div className="shell dashboard-content">
-      <div className="dashboard-welcome"><div><p className="eyebrow">YOUR GROWLINK SPACE</p><h1>Welcome back, {firstName}.</h1><p>Pick up where you left off or find your next connection.</p></div><div className={`dashboard-welcome__badge dashboard-welcome__badge--${user?.status?.toLowerCase()}`}><span aria-hidden="true">●</span>{accountStatus}</div></div>
-      {user?.status === 'SUSPENDED' && <div className="dashboard-notice" role="status">Your account is currently suspended. Contact the GrowLink team if you believe this is a mistake.</div>}
-      <section className="dashboard-activity" aria-label="Your activity"><div className="dashboard-activity__heading"><div><p className="eyebrow">YOUR ACTIVITY</p><h2>Your progress, at a glance</h2></div>{summaryError && <span className="dashboard-activity__note">Some activity could not be loaded.</span>}</div><div className="dashboard-metrics">
-        {[['Applications', snapshot.applications, '/application-tracker', 'Track submitted opportunities'], ['Saved opportunities', snapshot.saved, '/saved-opportunities', 'Pick up something you bookmarked'], ['Mentorship requests', snapshot.mentorship, '/my-mentorship', 'View requests and connections']].map(([label, value, path, hint]) => <button className="dashboard-metric" key={String(label)} type="button" onClick={() => onNavigate(String(path))}><span className="dashboard-metric__label">{label}</span><strong>{summaryLoading ? '–' : value ?? '—'}</strong><span className="dashboard-metric__hint">{summaryLoading ? 'Loading your activity' : hint}</span></button>)}
-      </div></section>
-      <section className="dashboard-next"><div className="dashboard-next__heading"><div><p className="eyebrow">A GOOD NEXT STEP</p><h2>Where would you like to start?</h2></div><button className="dashboard-text-link" type="button" onClick={() => onNavigate('/profile')}>Update your profile <Icon name="arrow" size={15} /></button></div><div className="dashboard-action-grid">{actions.map((action) => <article className="dashboard-action" key={action.path}><span className="dashboard-action__icon" aria-hidden="true">{action.icon}</span><h3>{action.title}</h3><p>{action.copy}</p><button type="button" onClick={() => onNavigate(action.path)}>{action.label}<Icon name="arrow" size={15} /></button></article>)}</div></section>
-      <section className="dashboard-profile-strip"><div><p className="eyebrow">YOUR PROFILE</p><h2>Help the right people find you.</h2><p>Add your skills, experience and interests to make your public profile more useful.</p></div><button className="button button--primary" type="button" onClick={() => onNavigate('/profile')}>Edit my profile <Icon name="arrow" size={16} /></button></section>
-    </div>
-  </main>;
+  return (
+    <main className="dashboard-page">
+      <AppHeader currentPath="/dashboard" onNavigate={onNavigate} />
+
+      <div className="shell dashboard-content">
+        <div className="dashboard-welcome">
+          <div>
+            <p className="eyebrow">YOUR GROWLINK WORKSPACE</p>
+            <h1>Welcome back, {firstName}.</h1>
+            <p>
+              {user?.location ? `${user.location} · ` : ''}
+              Pick up your applications, mentorship connections, and AI-matched opportunities.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <div className={`dashboard-welcome__badge dashboard-welcome__badge--${user?.status?.toLowerCase()}`}>
+              <span aria-hidden="true">●</span>
+              {accountStatus}
+            </div>
+            {user?.role === 'ADMIN' && (
+              <button className="button button--dark" type="button" onClick={() => onNavigate('/admin')}>
+                <Icon name="shield" size={16} />
+                <span>Admin Console</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {user?.status === 'SUSPENDED' && (
+          <div className="dashboard-notice" role="status">
+            Your account is currently suspended. Contact the GrowLink administration team if you believe this is a mistake.
+          </div>
+        )}
+
+        <section className="dashboard-activity" aria-label="Your activity">
+          <div className="dashboard-activity__heading">
+            <div>
+              <p className="eyebrow">LIVE TELEMETRY</p>
+              <h2>Your activity, at a glance</h2>
+            </div>
+            {summaryError && <span className="dashboard-activity__note">Some activity could not be loaded.</span>}
+          </div>
+
+          <div className="dashboard-metrics dashboard-metrics--four">
+            {[
+              ['Tracked applications', snapshot.applications, '/application-tracker', 'Manage submitted pipelines'],
+              ['Saved opportunities', snapshot.saved, '/saved-opportunities', 'Bookmarked listings'],
+              ['Mentorship connections', snapshot.mentorship, '/my-mentorship', 'Sent & received requests'],
+              ['Verification claims', snapshot.verifications, '/profile', 'Trust & credential status'],
+            ].map(([label, value, path, hint]) => (
+              <button className="dashboard-metric" key={String(label)} type="button" onClick={() => onNavigate(String(path))}>
+                <span className="dashboard-metric__label">{label}</span>
+                <strong>{summaryLoading ? '–' : value ?? '—'}</strong>
+                <span className="dashboard-metric__hint">{summaryLoading ? 'Loading...' : hint}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {recs && (recs.opportunities.length > 0 || recs.mentors.length > 0) && (
+          <section className="dashboard-recs" aria-label="Recommended for you">
+            <div className="dashboard-next__heading">
+              <div>
+                <p className="eyebrow">EXPLAINABLE AI RECOMMENDATIONS</p>
+                <h2>Top matches for your profile</h2>
+              </div>
+              <button className="dashboard-text-link" type="button" onClick={() => onNavigate('/recommendations')}>
+                <span>View full AI dashboard</span>
+                <Icon name="arrow" size={15} />
+              </button>
+            </div>
+
+            <div className="dashboard-rec-grid">
+              {recs.opportunities.slice(0, 2).map((item) => (
+                <article className="dashboard-rec-card" key={`opp-${item.opportunity.id}`}>
+                  <div className="dashboard-rec-card__top">
+                    <span className="dashboard-rec-pill">{item.opportunity.category}</span>
+                    <span className="dashboard-rec-score">{item.matchPercentage}% match</span>
+                  </div>
+                  <h3>{item.opportunity.title}</h3>
+                  <p>{item.opportunity.organizationName} · {item.opportunity.remote ? 'Remote' : item.opportunity.location || 'On-site'}</p>
+                  {item.reasons[0] && <small>{item.reasons[0]}</small>}
+                  <button className="button button--outline" type="button" onClick={() => onNavigate(`/opportunities/${item.opportunity.id}`)}>
+                    View opportunity <Icon name="arrow" size={14} />
+                  </button>
+                </article>
+              ))}
+              {recs.mentors.slice(0, 1).map((item) => (
+                <article className="dashboard-rec-card" key={`men-${item.offerId}`}>
+                  <div className="dashboard-rec-card__top">
+                    <span className="dashboard-rec-pill">MENTORSHIP</span>
+                    <span className="dashboard-rec-score">{item.matchPercentage}% match</span>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.mentorName} · {item.location || 'Community Mentor'}</p>
+                  {item.reasons[0] && <small>{item.reasons[0]}</small>}
+                  <button className="button button--outline" type="button" onClick={() => onNavigate(`/mentors/${item.offerId}`)}>
+                    Connect with mentor <Icon name="arrow" size={14} />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="dashboard-next">
+          <div className="dashboard-next__heading">
+            <div>
+              <p className="eyebrow">ECOSYSTEM MODULES</p>
+              <h2>Where would you like to go?</h2>
+            </div>
+            <button className="dashboard-text-link" type="button" onClick={() => onNavigate('/profile')}>
+              <span>Edit profile &amp; verification</span>
+              <Icon name="arrow" size={15} />
+            </button>
+          </div>
+
+          <div className="dashboard-action-grid">
+            {actions.map((action) => (
+              <article className="dashboard-action" key={action.path}>
+                <span className="dashboard-action__icon" aria-hidden="true">
+                  <Icon name={action.icon} size={20} />
+                </span>
+                <h3>{action.title}</h3>
+                <p>{action.copy}</p>
+                <button type="button" onClick={() => onNavigate(action.path)}>
+                  <span>{action.label}</span>
+                  <Icon name="arrow" size={15} />
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="dashboard-profile-strip">
+          <div>
+            <p className="eyebrow">TRUST &amp; DISCOVERABILITY</p>
+            <h2>Build a verified public profile.</h2>
+            <p>
+              Add your skills, education, and claim-specific verifications so mentors and local organizations can discover you faster.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {user?.id && (
+              <button className="button button--outline" type="button" onClick={() => onNavigate(`/talents/${user.id}`)}>
+                Preview public view
+              </button>
+            )}
+            <button className="button button--primary" type="button" onClick={() => onNavigate('/profile')}>
+              <span>Edit my profile</span>
+              <Icon name="arrow" size={16} />
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

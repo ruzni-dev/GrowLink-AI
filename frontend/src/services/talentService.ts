@@ -1,11 +1,33 @@
+import { API_BASE_URL } from './api';
+
 export type TalentCategory = { value: string; label: string };
 export type PublicSkill = { name: string; category?: string; proficiencyLevel: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT'; yearsOfExperience: number; description?: string };
 export type PublicEducation = { id: number; institutionName: string; qualification: string; fieldOfStudy?: string; startYear?: number; endYear?: number; currentlyStudying: boolean; description?: string };
 export type PublicExperience = { id: number; jobTitle: string; organization: string; employmentType?: string; startDate?: string; endDate?: string; currentlyWorking: boolean; description?: string };
 export type PublicInterest = { id: number; name: string };
-export type PublicTalent = { id: number; fullName: string; profileImage?: string; bio?: string; location?: string; country?: string; education: PublicEducation[]; skills: PublicSkill[]; workExperience: PublicExperience[]; interests: PublicInterest[] };
+export type PublicTalent = {
+  id: number;
+  fullName: string;
+  profileImage?: string;
+  bio?: string;
+  location?: string;
+  country?: string;
+  education: PublicEducation[];
+  skills: PublicSkill[];
+  workExperience: PublicExperience[];
+  interests: PublicInterest[];
+  verifiedClaims?: string[];
+};
 export type TalentPage = { content: PublicTalent[]; totalElements: number; totalPages: number; number: number; size: number; first: boolean; last: boolean };
 export type TalentSearchParams = { name?: string; skill?: string; category?: string; location?: string; proficiencyLevel?: string; minimumExperience?: number | string; education?: string; page?: number; size?: number; sortBy?: string };
+export type PublicPlatformStats = {
+  publicProfiles: number;
+  activeMentorshipOffers: number;
+  publishedOpportunities: number;
+  verifiedClaims: number;
+  skillsCatalogCount: number;
+  primaryHub: string;
+};
 
 export const TALENT_CATEGORY_OPTIONS: TalentCategory[] = [
   { value: 'EDUCATION_LEARNING', label: 'Education & Learning' },
@@ -37,5 +59,10 @@ export const talentService = {
   search: (params: TalentSearchParams = {}) => request<TalentPage>(searchPath(params)),
   getProfile: (id: number) => request<PublicTalent>(`/${id}`),
   getCategories: () => request<TalentCategory[]>('/categories'),
+  getPublicStats: async (): Promise<PublicPlatformStats> => {
+    const response = await fetch(`${API_BASE_URL}/public/stats`);
+    const body = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(body?.message || 'Unable to load platform stats.');
+    return body as PublicPlatformStats;
+  },
 };
-import { API_BASE_URL } from './api';

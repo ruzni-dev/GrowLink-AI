@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppHeader } from '../components/AppHeader';
 import { OpportunityForm } from '../components/OpportunityForm';
 import { useAuth } from '../context/useAuth';
 import { opportunityService, type Opportunity, type OpportunityPayload } from '../services/opportunityService';
@@ -40,5 +41,5 @@ export function EditOpportunity({ id, onNavigate, onNotify }: EditOpportunityPro
 
   if (loading) return <main className="opportunity-state opportunity-state--page" role="status"><span className="loading-spinner" />Loading your opportunity...</main>;
   if (!opportunity) return <main className="opportunity-state opportunity-state--page" role="alert"><h1>Opportunity unavailable</h1><p>{error}</p><button className="button button--outline" type="button" onClick={() => onNavigate('/my-opportunities')}>Back to my opportunities</button></main>;
-  return <main className="opportunity-page"><header className="discovery-nav"><div className="shell discovery-nav__inner"><a className="brand" href="/my-opportunities" onClick={(event) => { event.preventDefault(); onNavigate('/my-opportunities'); }}><span className="brand__mark"><span>G</span></span><span className="brand__name">GrowLink <em>AI</em></span></a></div></header><section className="opportunity-editor shell"><p className="eyebrow">Manage your listing</p><h1>Edit opportunity</h1><OpportunityForm initial={opportunity} editing saving={saving} error={error} onSubmit={submit} onCancel={() => onNavigate('/my-opportunities')} /></section></main>;
+  return <main className="opportunity-page"><AppHeader currentPath="/my-opportunities" onNavigate={onNavigate} /><section className="opportunity-editor shell"><p className="eyebrow">Manage your listing</p><h1>Edit opportunity</h1><OpportunityForm initial={opportunity} editing saving={saving} error={error} onSubmit={submit} onCancel={() => onNavigate('/my-opportunities')} /></section></main>;
 }

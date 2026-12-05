@@ -1,6 +1,5 @@
 package com.growlink.backend.service;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -26,6 +25,8 @@ import com.growlink.backend.entity.User;
 import com.growlink.backend.entity.UserInterest;
 import com.growlink.backend.entity.UserProfile;
 import com.growlink.backend.entity.UserSkill;
+import com.growlink.backend.entity.VerificationRequest;
+import com.growlink.backend.entity.VerificationStatus;
 import com.growlink.backend.entity.WorkExperience;
 import com.growlink.backend.exception.InvalidProfileDataException;
 import com.growlink.backend.exception.ResourceNotFoundException;
@@ -34,6 +35,7 @@ import com.growlink.backend.repository.UserInterestRepository;
 import com.growlink.backend.repository.UserProfileRepository;
 import com.growlink.backend.repository.UserRepository;
 import com.growlink.backend.repository.UserSkillRepository;
+import com.growlink.backend.repository.VerificationRequestRepository;
 import com.growlink.backend.repository.WorkExperienceRepository;
 
 @Service
@@ -44,16 +46,19 @@ public class TalentService {
     private final EducationRepository educationRepository;
     private final WorkExperienceRepository experienceRepository;
     private final UserInterestRepository userInterestRepository;
+    private final VerificationRequestRepository verificationRequestRepository;
 
     public TalentService(UserRepository userRepository, UserProfileRepository profileRepository,
             UserSkillRepository userSkillRepository, EducationRepository educationRepository,
-            WorkExperienceRepository experienceRepository, UserInterestRepository userInterestRepository) {
+            WorkExperienceRepository experienceRepository, UserInterestRepository userInterestRepository,
+            VerificationRequestRepository verificationRequestRepository) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.userSkillRepository = userSkillRepository;
         this.educationRepository = educationRepository;
         this.experienceRepository = experienceRepository;
         this.userInterestRepository = userInterestRepository;
+        this.verificationRequestRepository = verificationRequestRepository;
     }
 
     @Transactional(readOnly = true)
@@ -98,13 +103,18 @@ public class TalentService {
                 row -> ExperienceResponse.from((WorkExperience) row));
         Map<Long, List<InterestResponse>> interests = group(userInterestRepository.findByUser_IdInOrderByInterestNameAsc(userIds), UserInterest::getUser,
                 row -> InterestResponse.from(((UserInterest) row).getInterest()));
+        Map<Long, List<String>> verifiedClaims = group(
+                verificationRequestRepository.findByUser_IdInAndStatusOrderByReviewedAtDesc(userIds, VerificationStatus.APPROVED),
+                VerificationRequest::getUser,
+                row -> row.getVerificationType().name() + ": " + row.getClaimTitle());
 
         return users.stream().collect(Collectors.toMap(User::getId, user -> {
             UserProfile profile = profiles.get(user.getId());
             return new PublicTalentResponse(user.getId(), user.getFullName(), profile.getProfileImage(), profile.getBio(),
                     firstNonBlank(profile.getLocation(), user.getLocation()), profile.getCountry(),
                     education.getOrDefault(user.getId(), List.of()), skills.getOrDefault(user.getId(), List.of()),
-                    experience.getOrDefault(user.getId(), List.of()), interests.getOrDefault(user.getId(), List.of()));
+                    experience.getOrDefault(user.getId(), List.of()), interests.getOrDefault(user.getId(), List.of()),
+                    verifiedClaims.getOrDefault(user.getId(), List.of()));
         }));
     }
 

@@ -20,5 +20,21 @@ public class ContentReport {
     private Instant resolvedAt;
     @PrePersist void onCreate(){createdAt=Instant.now();updatedAt=createdAt;} @PreUpdate void onUpdate(){updatedAt=Instant.now();}
     protected ContentReport() {}
+    public ContentReport(User reporter, ReportTargetType targetType, Long targetId, String reason, String description) {
+        this.reporter = reporter;
+        this.targetType = targetType;
+        this.targetId = targetId;
+        this.reason = reason;
+        this.description = description;
+        this.status = ReportStatus.OPEN;
+    }
+    public void resolve(ReportStatus nextStatus, User admin, String notes) {
+        this.status = nextStatus;
+        this.assignedAdmin = admin;
+        this.resolutionNotes = notes;
+        if (nextStatus == ReportStatus.RESOLVED || nextStatus == ReportStatus.DISMISSED) {
+            this.resolvedAt = Instant.now();
+        }
+    }
     public Long getId(){return id;} public User getReporter(){return reporter;} public ReportTargetType getTargetType(){return targetType;} public Long getTargetId(){return targetId;} public String getReason(){return reason;} public String getDescription(){return description;} public ReportStatus getStatus(){return status;} public User getAssignedAdmin(){return assignedAdmin;} public String getResolutionNotes(){return resolutionNotes;} public Instant getCreatedAt(){return createdAt;} public Instant getUpdatedAt(){return updatedAt;} public Instant getResolvedAt(){return resolvedAt;}
 }

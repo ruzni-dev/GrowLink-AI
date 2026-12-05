@@ -1,30 +1,38 @@
-import { categories } from '../data/mockData';
+import { AiShowcaseSection } from '../components/AiShowcaseSection';
+import { AppHeader } from '../components/AppHeader';
 import { CallToAction } from '../components/CallToAction';
 import { CategorySection } from '../components/CategorySection';
+import { FeaturedMentors } from '../components/FeaturedMentors';
+import { FeaturedTalents } from '../components/FeaturedTalents';
 import { Footer } from '../components/Footer';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
 import { ImpactSection } from '../components/ImpactSection';
-import { Navbar } from '../components/Navbar';
 import { Opportunities } from '../components/Opportunities';
+import { TalentSearch } from '../components/TalentSearch';
 
-type HomeProps = { onNotify: (message: string) => void };
+type HomeProps = {
+  onNavigate: (path: string) => void;
+  onNotify: (message: string) => void;
+};
 
-export function Home({ onNotify }: HomeProps) {
+export function Home({ onNavigate, onNotify }: HomeProps) {
   return (
     <>
-      <Navbar />
+      <AppHeader currentPath="/" onNavigate={onNavigate} />
       <main>
-        <Hero />
-        <section className="search-section" id="talent"><div className="shell discovery-home-link"><div><p className="eyebrow">Find your people</p><h2>Find the talent your community needs</h2><p>Explore real public profiles shared by the GrowLink community.</p></div><a className="button button--primary button--large" href="/talents">Browse talent <span aria-hidden="true">→</span></a></div></section>
-        <CategorySection />
+        <Hero onNavigate={onNavigate} />
+        <TalentSearch onNavigate={onNavigate} />
+        <FeaturedTalents onNavigate={onNavigate} />
+        <FeaturedMentors onNavigate={onNavigate} />
+        <AiShowcaseSection onNavigate={onNavigate} />
+        <CategorySection onNavigate={onNavigate} />
         <HowItWorks />
-        <Opportunities />
-        <ImpactSection />
-        <CallToAction />
+        <Opportunities onNavigate={onNavigate} />
+        <ImpactSection onNavigate={onNavigate} />
+        <CallToAction onNavigate={onNavigate} />
       </main>
-      <Footer onNotify={onNotify} />
-      <span className="sr-only">{categories.length} community categories available</span>
+      <Footer onNavigate={onNavigate} onNotify={onNotify} />
     </>
   );
 }

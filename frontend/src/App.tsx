@@ -25,67 +25,148 @@ import { RecommendationDashboard } from './pages/RecommendationDashboard';
 import { AdminPage } from './pages/AdminPage';
 
 function AppContent() {
-  const [path, setPath] = useState(window.location.pathname);
+  const [fullUrl, setFullUrl] = useState(() => window.location.pathname + window.location.search);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    const handlePopState = () => setPath(window.location.pathname);
+    const handlePopState = () => setFullUrl(window.location.pathname + window.location.search);
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const notify = (message: string) => {
     setNotice(message);
-    window.setTimeout(() => setNotice(''), 3200);
+    window.setTimeout(() => setNotice(''), 3400);
   };
 
   const navigate = (nextPath: string) => {
     window.history.pushState({}, '', nextPath);
-    setPath(nextPath);
+    setFullUrl(nextPath);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  let page = <Home onNotify={notify} />;
+  const path = fullUrl.split('?')[0];
+
+  let page = <Home onNavigate={navigate} onNotify={notify} />;
   if (path === '/login') page = <Login onNavigate={navigate} onNotify={notify} />;
   if (path === '/register') page = <Register onNavigate={navigate} onNotify={notify} />;
   if (path === '/dashboard') {
-    page = <ProtectedRoute onNavigate={navigate}><Dashboard onNavigate={navigate} /></ProtectedRoute>;
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <Dashboard onNavigate={navigate} />
+      </ProtectedRoute>
+    );
   }
   if (path === '/profile') {
-    page = <ProtectedRoute onNavigate={navigate}><><ProfilePage onNavigate={navigate} onNotify={notify} /><ProfileVisibilitySettings onNotify={notify} /></></ProtectedRoute>;
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <>
+          <ProfilePage onNavigate={navigate} onNotify={notify} />
+          <ProfileVisibilitySettings onNotify={notify} />
+        </>
+      </ProtectedRoute>
+    );
   }
   if (path === '/talents') page = <TalentDiscovery onNavigate={navigate} />;
   const talentProfileMatch = path.match(/^\/talents\/(\d+)$/);
-  if (talentProfileMatch) page = <TalentProfile id={Number(talentProfileMatch[1])} onNavigate={navigate} />;
+  if (talentProfileMatch) {
+    page = <TalentProfile id={Number(talentProfileMatch[1])} onNavigate={navigate} onNotify={notify} />;
+  }
   if (path === '/mentors') page = <MentorDiscovery onNavigate={navigate} />;
   const mentorDetailsMatch = path.match(/^\/mentors\/(\d+)$/);
-  if (mentorDetailsMatch) page = <MentorDetails id={Number(mentorDetailsMatch[1])} onNavigate={navigate} onNotify={notify} />;
-  if (path === '/mentorship/create') page = <ProtectedRoute onNavigate={navigate}><CreateMentorshipOffer onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (mentorDetailsMatch) {
+    page = <MentorDetails id={Number(mentorDetailsMatch[1])} onNavigate={navigate} onNotify={notify} />;
+  }
+  if (path === '/mentorship/create') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <CreateMentorshipOffer onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
   const editOfferMatch = path.match(/^\/mentorship\/edit\/(\d+)$/);
-  if (editOfferMatch) page = <ProtectedRoute onNavigate={navigate}><EditMentorshipOffer offerId={Number(editOfferMatch[1])} onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
-  if (path === '/my-mentorship') page = <ProtectedRoute onNavigate={navigate}><MyMentorship onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (editOfferMatch) {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <EditMentorshipOffer offerId={Number(editOfferMatch[1])} onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
+  if (path === '/my-mentorship') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <MyMentorship onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
   if (path === '/opportunities') page = <OpportunityDiscovery onNavigate={navigate} onNotify={notify} />;
   const opportunityDetailsMatch = path.match(/^\/opportunities\/(\d+)$/);
-  if (opportunityDetailsMatch) page = <OpportunityDetails id={Number(opportunityDetailsMatch[1])} onNavigate={navigate} onNotify={notify} />;
-  if (path === '/opportunities/create') page = <ProtectedRoute onNavigate={navigate}><CreateOpportunity onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (opportunityDetailsMatch) {
+    page = <OpportunityDetails id={Number(opportunityDetailsMatch[1])} onNavigate={navigate} onNotify={notify} />;
+  }
+  if (path === '/opportunities/create') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <CreateOpportunity onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
   const editOpportunityMatch = path.match(/^\/opportunities\/edit\/(\d+)$/);
-  if (editOpportunityMatch) page = <ProtectedRoute onNavigate={navigate}><EditOpportunity id={Number(editOpportunityMatch[1])} onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
-  if (path === '/my-opportunities') page = <ProtectedRoute onNavigate={navigate}><MyOpportunities onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
-  if (path === '/saved-opportunities') page = <ProtectedRoute onNavigate={navigate}><SavedOpportunities onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
-  if (path === '/application-tracker') page = <ProtectedRoute onNavigate={navigate}><ApplicationTracker onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (editOpportunityMatch) {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <EditOpportunity id={Number(editOpportunityMatch[1])} onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
+  if (path === '/my-opportunities') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <MyOpportunities onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
+  if (path === '/saved-opportunities') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <SavedOpportunities onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
+  if (path === '/application-tracker') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <ApplicationTracker onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
   if (path === '/admin' || path.startsWith('/admin/')) page = <AdminPage path={path} onNavigate={navigate} />;
-  if (path === '/recommendations') page = <ProtectedRoute onNavigate={navigate}><RecommendationDashboard onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (path === '/recommendations') {
+    page = (
+      <ProtectedRoute onNavigate={navigate}>
+        <RecommendationDashboard onNavigate={navigate} onNotify={notify} />
+      </ProtectedRoute>
+    );
+  }
 
   return (
     <div className="app-shell">
       {page}
-      {notice && <div className="toast" role="status">{notice}</div>}
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }
 
 function App() {
-  return <AuthProvider><AppContent /></AuthProvider>;
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
 }
 
 export default App;

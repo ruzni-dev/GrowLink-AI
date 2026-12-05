@@ -1,51 +1,104 @@
-import { useMemo, useState } from 'react';
-import type { Talent } from '../data/mockData';
+import { useState, type FormEvent } from 'react';
+import { TALENT_CATEGORY_OPTIONS } from '../services/talentService';
 import { Icon } from './Icon';
 import { SectionHeading } from './SectionHeading';
 
 type TalentSearchProps = {
-  talents: Talent[];
+  onNavigate: (path: string) => void;
 };
 
-export function TalentSearch({ talents }: TalentSearchProps) {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All categories');
-  const [location, setLocation] = useState('Anywhere');
-  const [hasSearched, setHasSearched] = useState(false);
+export function TalentSearch({ onNavigate }: TalentSearchProps) {
+  const [skill, setSkill] = useState('');
+  const [category, setCategory] = useState('');
+  const [location, setLocation] = useState('');
 
-  const results = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery && category === 'All categories' && location === 'Anywhere') return talents;
-    return talents.filter((talent) => {
-      const matchesQuery = !normalizedQuery || [talent.name, talent.role, talent.location, ...talent.skills].join(' ').toLowerCase().includes(normalizedQuery);
-      const matchesCategory = category === 'All categories' || talent.role.toLowerCase().includes(category.toLowerCase());
-      const matchesLocation = location === 'Anywhere' || talent.location.includes(location);
-      return matchesQuery && matchesCategory && matchesLocation;
-    });
-  }, [category, location, query, talents]);
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (skill.trim()) params.set('skill', skill.trim());
+    if (category) params.set('category', category);
+    if (location.trim()) params.set('location', location.trim());
+    onNavigate(`/talents${params.size ? `?${params.toString()}` : ''}`);
+  }
 
   return (
     <section className="search-section" id="talent">
       <div className="shell">
-        <SectionHeading eyebrow="Find your people" title="Find the talent your community needs" description="Search a growing network of people ready to share their skills, perspective and time." />
-        <div className="talent-search__panel">
+        <SectionHeading
+          eyebrow="Smart Talent Discovery"
+          title="Find the exact expertise your community needs"
+          description="Search verified educators, developers, mentors, sports coaches, and volunteers across Vavuniya and Sri Lanka."
+        />
+
+        <form className="talent-search__panel" onSubmit={submit}>
           <label className="search-field search-field--wide">
-            <span className="search-field__icon"><Icon name="search" size={19} /></span>
-            <span className="search-field__content"><small>What are you looking for?</small><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search skills, talents or expertise" /></span>
+            <span className="search-field__icon">
+              <Icon name="search" size={19} />
+            </span>
+            <span className="search-field__content">
+              <small>Skill, qualification or expertise</small>
+              <input
+                value={skill}
+                onChange={(event) => setSkill(event.target.value)}
+                placeholder="e.g. Java, Applied Mathematics, English, Coaching"
+              />
+            </span>
           </label>
+
           <label className="search-field">
-            <span className="search-field__icon">◈</span>
-            <span className="search-field__content"><small>Category</small><select value={category} onChange={(event) => setCategory(event.target.value)}><option>All categories</option><option>Learning</option><option>Technology</option><option>Career</option><option>Mentorship</option></select></span>
+            <span className="search-field__icon">
+              <Icon name="layers" size={18} />
+            </span>
+            <span className="search-field__content">
+              <small>Focus area</small>
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                <option value="">All categories</option>
+                {TALENT_CATEGORY_OPTIONS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </span>
             <Icon name="chevron" size={16} />
           </label>
+
           <label className="search-field">
-            <span className="search-field__icon"><Icon name="map" size={19} /></span>
-            <span className="search-field__content"><small>Location</small><select value={location} onChange={(event) => setLocation(event.target.value)}><option>Anywhere</option><option>Colombo</option><option>Accra</option><option>Bengaluru</option></select></span>
-            <Icon name="chevron" size={16} />
+            <span className="search-field__icon">
+              <Icon name="map" size={18} />
+            </span>
+            <span className="search-field__content">
+              <small>Location</small>
+              <input
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                placeholder="Vavuniya, Colombo, Remote..."
+              />
+            </span>
           </label>
-          <button className="button button--primary search-submit" type="button" onClick={() => setHasSearched(true)}>Find Talent <Icon name="arrow" size={17} /></button>
+
+          <button className="button button--primary search-submit" type="submit">
+            <span>Search Network</span>
+            <Icon name="arrow" size={17} />
+          </button>
+        </form>
+
+        <div className="search-results">
+          <span>Popular searches:</span>
+          <div className="search-results__chips">
+            {[
+              { label: 'Java Developers', path: '/talents?skill=Java' },
+              { label: 'Vavuniya Mentors', path: '/mentors' },
+              { label: 'STEM & Mathematics', path: '/talents?category=EDUCATION_LEARNING' },
+              { label: 'Internships & Scholarships', path: '/opportunities?category=INTERNSHIP' },
+              { label: 'Civic Volunteering', path: '/opportunities?category=VOLUNTEERING' },
+            ].map((chip) => (
+              <button key={chip.label} type="button" onClick={() => onNavigate(chip.path)}>
+                {chip.label}
+              </button>
+            ))}
+          </div>
         </div>
-        {hasSearched && <div className="search-results"><span>{results.length} demonstration {results.length === 1 ? 'profile' : 'profiles'} found</span>{results.length > 0 && <div className="search-results__chips">{results.map((result) => <span key={result.name}>{result.name}</span>)}</div>}</div>}
       </div>
     </section>
   );

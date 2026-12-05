@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AppHeader } from '../components/AppHeader';
 import { OpportunityForm } from '../components/OpportunityForm';
 import { useAuth } from '../context/useAuth';
 import { opportunityService, type OpportunityPayload } from '../services/opportunityService';
@@ -22,5 +23,5 @@ export function CreateOpportunity({ onNavigate, onNotify }: CreateOpportunityPro
     finally { setSaving(false); }
   }
 
-  return <main className="opportunity-page"><header className="discovery-nav"><div className="shell discovery-nav__inner"><a className="brand" href="/opportunities" onClick={(event) => { event.preventDefault(); onNavigate('/opportunities'); }}><span className="brand__mark"><span>G</span></span><span className="brand__name">GrowLink <em>AI</em></span></a><button className="button button--outline" type="button" onClick={() => onNavigate('/my-opportunities')}>My opportunities</button></div></header><section className="opportunity-editor shell"><p className="eyebrow">Share an opportunity</p><h1>Create an opportunity</h1><p className="opportunity-editor__intro">List accurate details so the right people can decide whether to apply.</p><OpportunityForm saving={saving} error={error} onSubmit={submit} onCancel={() => onNavigate('/opportunities')} /></section></main>;
+  return <main className="opportunity-page"><AppHeader currentPath="/opportunities/create" onNavigate={onNavigate} /><section className="opportunity-editor shell"><p className="eyebrow">Share an opportunity</p><h1>Create an opportunity</h1><p className="opportunity-editor__intro">List accurate details so the right people can decide whether to apply.</p><OpportunityForm saving={saving} error={error} onSubmit={submit} onCancel={() => onNavigate('/opportunities')} /></section></main>;
 }

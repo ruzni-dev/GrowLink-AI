@@ -9,6 +9,7 @@ export type OpportunityMatch = { opportunity: Opportunity; matchPercentage: numb
 export type MentorMatch = { offerId: number; mentorName: string; profileImage?: string; location?: string; title: string; description: string; category: string; skills: string[]; experience?: string; availability: string; preferredMode: MentorshipMode; matchPercentage: number; matchedSkills: string[]; reasons: string[] };
 export type TalentMatch = { talent: PublicTalent; matchPercentage: number; matchedSkills: string[]; reasons: string[] };
 export type LearningMatch = { skillArea: string; matchPercentage: number; requiredByOpportunities: number; reasons: string[] };
+export type RecommendationMatchDetail = { targetType: string; targetId: number; matchPercentage: number; matchedSkills: string[]; reasons: string[] };
 export type RecommendationDashboard = { personalizedFor: string; opportunities: OpportunityMatch[]; mentors: MentorMatch[]; talents: TalentMatch[]; learningAreas: LearningMatch[] };
 
 const emptyPreferences: RecommendationPreferences = { preferredCategories: [], preferredLocations: [], interestedSkills: [], learningInterests: [], learningGoals: [], remotePreference: 'ANY' };
@@ -25,6 +26,9 @@ async function request<T>(token: string, path: string, options: RequestInit = {}
 
 export const recommendationService = {
   dashboard: (token: string) => request<RecommendationDashboard>(token, '/dashboard'),
+  matchOpportunity: (token: string, id: number) => request<RecommendationMatchDetail>(token, `/match/opportunity/${id}`),
+  matchMentor: (token: string, mentorId: number) => request<RecommendationMatchDetail>(token, `/match/mentor/${mentorId}`),
+  matchTalent: (token: string, id: number) => request<RecommendationMatchDetail>(token, `/match/talent/${id}`),
   preferences: async (token: string) => (await request<RecommendationPreferences>(token, '/preferences')) || emptyPreferences,
   savePreferences: (token: string, preferences: RecommendationPreferences) => request<RecommendationPreferences>(token, '/preferences', { method: 'PUT', body: JSON.stringify(preferences) }),
 };

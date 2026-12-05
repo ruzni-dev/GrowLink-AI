@@ -18,6 +18,8 @@ import com.growlink.backend.entity.MentorshipOfferStatus;
 import jakarta.persistence.LockModeType;
 
 public interface MentorshipOfferRepository extends JpaRepository<MentorshipOffer, Long>, JpaSpecificationExecutor<MentorshipOffer> {
+    long countByStatus(MentorshipOfferStatus status);
+
     List<MentorshipOffer> findByMentor_EmailOrderByUpdatedAtDesc(String email);
 
     Page<MentorshipOffer> findByMentor_EmailAndStatus(String email, MentorshipOfferStatus status, Pageable pageable);

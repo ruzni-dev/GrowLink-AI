@@ -1,18 +1,51 @@
 import { Icon } from './Icon';
 
+type ImpactSectionProps = {
+  onNavigate: (path: string) => void;
+};
+
 const communityPaths = [
-  { value: 'Learners', label: 'Find guidance, tutors and learning opportunities', accent: 'teal' },
-  { value: 'Mentors', label: 'Share experience and help someone grow', accent: 'yellow' },
-  { value: 'Organizations', label: 'Discover people and publish opportunities', accent: 'coral' },
-  { value: 'Communities', label: 'Turn local skills into shared progress', accent: 'blue' },
+  { value: 'Students & Learners', label: 'Find verified tutors, scholarships, skill gap pathways, and career mentors.', accent: 'teal' },
+  { value: 'Mentors & Coaches', label: 'Publish mentorship offers, guide local youth, and verify your credentials.', accent: 'yellow' },
+  { value: 'Organizations & NGOs', label: 'Discover skilled local talent and recruit volunteers for civic programs.', accent: 'coral' },
+  { value: 'Explainable AI Engine', label: 'Transparent rule-based matching across skills, education, location, and goals.', accent: 'blue' },
 ];
 
-export function ImpactSection() {
+export function ImpactSection({ onNavigate }: ImpactSectionProps) {
   return (
     <section className="impact-section">
       <div className="shell impact-section__inner">
-        <div className="impact-copy"><p className="eyebrow eyebrow--light">A better kind of network</p><h2>Growing together,<br /><span>creating impact.</span></h2><p>When knowledge moves freely, communities become more resilient, more connected and more ready for what comes next.</p><a className="button button--light" href="#about">Our story <Icon name="arrow" size={16} /></a></div>
-        <div className="impact-stats">{communityPaths.map((path) => <div className={`impact-stat impact-stat--${path.accent}`} key={path.value}><strong>{path.value}</strong><span>{path.label}</span></div>)}</div>
+        <div className="impact-copy">
+          <p className="eyebrow eyebrow--light">Built For Real-World Trust</p>
+          <h2>
+            Growing together,
+            <br />
+            <span>creating measurable impact.</span>
+          </h2>
+          <p>
+            Starting in Vavuniya, Sri Lanka, GrowLink AI unites talent discovery, mentorship, verified
+            credentials, opportunities, and explainable AI matching inside one cohesive ecosystem.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <button className="button button--light" type="button" onClick={() => onNavigate('/recommendations')}>
+              <span>Try AI Matching</span>
+              <Icon name="spark" size={16} />
+            </button>
+            <button className="button button--outline-light" type="button" onClick={() => onNavigate('/mentors')}>
+              <span>Meet Mentors</span>
+              <Icon name="arrow" size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div className="impact-stats">
+          {communityPaths.map((path) => (
+            <div className={`impact-stat impact-stat--${path.accent}`} key={path.value}>
+              <strong>{path.value}</strong>
+              <span>{path.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
