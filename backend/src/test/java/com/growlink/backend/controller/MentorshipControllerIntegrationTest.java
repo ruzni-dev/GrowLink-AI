@@ -22,7 +22,6 @@ import com.growlink.backend.entity.User;
 import com.growlink.backend.entity.UserStatus;
 import com.growlink.backend.repository.UserRepository;
 
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(properties = {
@@ -204,7 +203,7 @@ class MentorshipControllerIntegrationTest {
         MvcResult login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"StrongPass1\"}"))
                 .andExpect(status().isOk()).andReturn();
-        String token = objectMapper.readTree(login.getResponse().getContentAsString()).get("accessToken").asText();
+        String token = objectMapper.readTree(login.getResponse().getContentAsString()).get("accessToken").asString();
         String auth = bearer(token);
         mockMvc.perform(put("/api/profiles/me").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bio\":\"Community member with practical mentoring experience.\",\"location\":\"Colombo\",\"visibility\":\"" + visibility + "\"}"))

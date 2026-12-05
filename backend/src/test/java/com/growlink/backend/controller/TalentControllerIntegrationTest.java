@@ -124,7 +124,7 @@ class TalentControllerIntegrationTest {
                         .content("{\"email\":\"" + email + "\",\"password\":\"StrongPass1\"}"))
                 .andExpect(status().isOk()).andReturn();
         JsonNode loginBody = objectMapper.readTree(login.getResponse().getContentAsString());
-        String token = loginBody.get("accessToken").asText();
+        String token = loginBody.get("accessToken").asString();
         String bearer = "Bearer " + token;
 
         mockMvc.perform(put("/api/profiles/me").header("Authorization", bearer)

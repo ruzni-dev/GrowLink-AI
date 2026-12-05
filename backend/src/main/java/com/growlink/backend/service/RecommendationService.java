@@ -1,8 +1,6 @@
 package com.growlink.backend.service;
 
-import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.growlink.backend.dto.MentorRecommendationResponse;
-import com.growlink.backend.dto.OpportunityApplicationResponse;
 import com.growlink.backend.dto.OpportunityRecommendationResponse;
 import com.growlink.backend.dto.OpportunityResponse;
 import com.growlink.backend.dto.PublicTalentResponse;
@@ -29,11 +26,9 @@ import com.growlink.backend.dto.RecommendationPreferencesRequest;
 import com.growlink.backend.dto.RecommendationPreferencesResponse;
 import com.growlink.backend.dto.TalentRecommendationResponse;
 import com.growlink.backend.dto.LearningRecommendationResponse;
-import com.growlink.backend.entity.Education;
 import com.growlink.backend.entity.Interest;
 import com.growlink.backend.entity.Opportunity;
 import com.growlink.backend.entity.OpportunityCategory;
-import com.growlink.backend.entity.OpportunityStatus;
 import com.growlink.backend.entity.RecommendationPreference;
 import com.growlink.backend.entity.RemotePreference;
 import com.growlink.backend.entity.TalentCategory;
@@ -42,11 +37,9 @@ import com.growlink.backend.entity.UserInterest;
 import com.growlink.backend.entity.UserProfile;
 import com.growlink.backend.entity.UserSkill;
 import com.growlink.backend.entity.UserStatus;
-import com.growlink.backend.entity.WorkExperience;
 import com.growlink.backend.exception.InvalidProfileDataException;
 import com.growlink.backend.exception.ResourceNotFoundException;
 import com.growlink.backend.repository.EducationRepository;
-import com.growlink.backend.repository.MentorshipOfferRepository;
 import com.growlink.backend.repository.OpportunityRepository;
 import com.growlink.backend.repository.RecommendationPreferenceRepository;
 import com.growlink.backend.repository.UserInterestRepository;
@@ -59,7 +52,6 @@ import com.growlink.backend.dto.MentorshipOfferResponse;
 @Service
 public class RecommendationService {
     private static final int CANDIDATE_LIMIT = 100;
-    private static final int RESULT_LIMIT = 20;
 
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
@@ -185,6 +177,7 @@ public class RecommendationService {
 
     private List<OpportunityRecommendationResponse> opportunityRecommendations(RecommendationContext context, int limit) {
         List<Opportunity> candidates = candidateOpportunities(context.user().getId());
+        if (candidates.isEmpty()) return List.of();
         Map<Long, Opportunity> withSkills = opportunityRepository.findWithRequiredSkillsByIdIn(
                         candidates.stream().map(Opportunity::getId).toList()).stream()
                 .collect(Collectors.toMap(Opportunity::getId, item -> item));
@@ -350,7 +343,6 @@ public class RecommendationService {
         return Comparator.<Ranked<T>>comparingInt(orderByScore()).reversed().thenComparingLong(Ranked::tieBreaker);
     }
 
-    private String clean(String value) { return value == null || value.isBlank() ? "" : value.trim(); }
     private ResourceNotFoundException missing(String resource) { return new ResourceNotFoundException(resource + " was not found"); }
 
     private record Ranked<T>(T response, int score, Long tieBreaker) {}

@@ -84,7 +84,7 @@ class ProfileControllerIntegrationTest {
                 .andExpect(status().isCreated());
         MvcResult result = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + email + "\",\"password\":\"StrongPass1\"}"))
                 .andExpect(status().isOk()).andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString()).get("accessToken").asText();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("accessToken").asString();
     }
 
     private String uniqueEmail() { return "profile-" + UUID.randomUUID() + "@example.com"; }

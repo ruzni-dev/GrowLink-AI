@@ -60,6 +60,7 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login", "/api/talents", "/api/talents/**").permitAll()
                         .requestMatchers("/api/opportunities/saved", "/api/opportunities/my-opportunities", "/api/opportunities/applications").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/opportunities", "/api/opportunities/search", "/api/opportunities/categories", "/api/opportunities/*").permitAll()

@@ -1,6 +1,5 @@
 package com.growlink.backend.controller;
 
-import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -76,7 +75,7 @@ class AuthControllerIntegrationTest {
                 .andReturn();
 
         JsonNode response = objectMapper.readTree(login.getResponse().getContentAsString());
-        String token = response.get("accessToken").asText();
+        String token = response.get("accessToken").asString();
         mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(email));

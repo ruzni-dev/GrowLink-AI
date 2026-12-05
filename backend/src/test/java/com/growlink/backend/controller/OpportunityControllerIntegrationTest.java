@@ -222,7 +222,7 @@ class OpportunityControllerIntegrationTest {
         MvcResult login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"StrongPass1\"}"))
                 .andExpect(status().isOk()).andReturn();
-        String token = objectMapper.readTree(login.getResponse().getContentAsString()).get("accessToken").asText();
+        String token = objectMapper.readTree(login.getResponse().getContentAsString()).get("accessToken").asString();
         return new Account(email, token);
     }
 

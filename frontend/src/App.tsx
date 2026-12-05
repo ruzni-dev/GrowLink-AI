@@ -22,6 +22,7 @@ import { MyOpportunities } from './pages/MyOpportunities';
 import { SavedOpportunities } from './pages/SavedOpportunities';
 import { ApplicationTracker } from './pages/ApplicationTracker';
 import { RecommendationDashboard } from './pages/RecommendationDashboard';
+import { AdminPage } from './pages/AdminPage';
 
 function AppContent() {
   const [path, setPath] = useState(window.location.pathname);
@@ -72,6 +73,7 @@ function AppContent() {
   if (path === '/my-opportunities') page = <ProtectedRoute onNavigate={navigate}><MyOpportunities onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
   if (path === '/saved-opportunities') page = <ProtectedRoute onNavigate={navigate}><SavedOpportunities onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
   if (path === '/application-tracker') page = <ProtectedRoute onNavigate={navigate}><ApplicationTracker onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
+  if (path === '/admin' || path.startsWith('/admin/')) page = <AdminPage path={path} onNavigate={navigate} />;
   if (path === '/recommendations') page = <ProtectedRoute onNavigate={navigate}><RecommendationDashboard onNavigate={navigate} onNotify={notify} /></ProtectedRoute>;
 
   return (
