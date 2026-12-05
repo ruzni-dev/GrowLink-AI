@@ -1,10 +1,11 @@
 import type { AuthUser, UserStatus } from './auth';
+import { API_BASE_URL } from './api';
 
 export type AdminStats = { totalUsers: number; activeUsers: number; suspendedUsers: number; publicProfiles: number; pendingVerifications: number; mentorshipOffers: number; opportunities: number; pendingReports: number };
 export type AdminPage<T> = { content: T[]; number: number; totalPages: number; totalElements: number; first: boolean; last: boolean };
 export type AdminUser = Pick<AuthUser, 'id' | 'fullName' | 'email' | 'role' | 'status' | 'createdAt' | 'location'>;
 async function request<T>(path: string, token: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/admin${path}`, { ...options, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers || {}) } });
+  const response = await fetch(`${API_BASE_URL}/admin${path}`, { ...options, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers || {}) } });
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || 'Unable to load administration data');
   return body as T;

@@ -41,7 +41,7 @@ export const opportunityCategories: OpportunityCategoryOption[] = [
 ];
 
 async function request<T>(token: string | null, path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/opportunities${path}`, {
+  const response = await fetch(`${API_BASE_URL}/opportunities${path}`, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -80,3 +80,4 @@ export const opportunityService = {
   changeApplicationStatus: (token: string, id: number, status: OpportunityApplicationStatus) => request<OpportunityApplication>(token, `/applications/${id}/status`, json({ status }, 'PATCH')),
   updateApplicationNotes: (token: string, id: number, notes?: string) => request<OpportunityApplication>(token, `/applications/${id}/notes`, json({ notes }, 'PATCH')),
 };
+import { API_BASE_URL } from './api';

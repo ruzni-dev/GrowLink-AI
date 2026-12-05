@@ -1,6 +1,7 @@
 import type { MentorshipMode } from './mentorshipService';
 import type { PublicTalent } from './talentService';
 import type { Opportunity } from './opportunityService';
+import { API_BASE_URL } from './api';
 
 export type RemotePreference = 'ANY' | 'REMOTE_ONLY' | 'ONSITE_ONLY';
 export type RecommendationPreferences = { preferredCategories: string[]; preferredLocations: string[]; interestedSkills: string[]; learningInterests: string[]; learningGoals: string[]; remotePreference: RemotePreference; updatedAt?: string };
@@ -13,7 +14,7 @@ export type RecommendationDashboard = { personalizedFor: string; opportunities: 
 const emptyPreferences: RecommendationPreferences = { preferredCategories: [], preferredLocations: [], interestedSkills: [], learningInterests: [], learningGoals: [], remotePreference: 'ANY' };
 
 async function request<T>(token: string, path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/recommendations${path}`, {
+  const response = await fetch(`${API_BASE_URL}/recommendations${path}`, {
     ...options,
     headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), Authorization: `Bearer ${token}`, ...options.headers },
   });

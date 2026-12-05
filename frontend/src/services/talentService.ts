@@ -19,7 +19,7 @@ export const TALENT_CATEGORY_OPTIONS: TalentCategory[] = [
 ];
 
 async function request<T>(path: string): Promise<T> {
-  const response = await fetch(`/api/talents${path}`);
+  const response = await fetch(`${API_BASE_URL}/talents${path}`);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || 'Unable to load public talent profiles.');
   return body as T;
@@ -38,3 +38,4 @@ export const talentService = {
   getProfile: (id: number) => request<PublicTalent>(`/${id}`),
   getCategories: () => request<TalentCategory[]>('/categories'),
 };
+import { API_BASE_URL } from './api';

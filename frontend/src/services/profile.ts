@@ -22,7 +22,7 @@ export type Experience = { id: number; jobTitle: string; organization: string; e
 export type Interest = { id: number; name: string };
 
 async function request<T>(token: string, path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/profiles${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) } });
+  const response = await fetch(`${API_BASE_URL}/profiles${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) } });
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || Object.values(body?.fieldErrors || {})[0] || 'Unable to save profile changes.');
   return body as T;
@@ -47,3 +47,4 @@ export const profileApi = {
   getUserInterests: (token: string) => request<Interest[]>(token, '/me/interests'),
   updateInterests: (token: string, interestIds: number[]) => request<Interest[]>(token, '/me/interests', { method: 'PUT', body: JSON.stringify({ interestIds }) }),
 };
+import { API_BASE_URL } from './api';

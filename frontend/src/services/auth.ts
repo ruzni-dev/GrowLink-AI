@@ -12,6 +12,7 @@ export type AuthUser = {
   status: UserStatus;
   createdAt: string;
 };
+import { API_BASE_URL } from './api';
 
 type AuthResponse = {
   accessToken: string;
@@ -35,7 +36,7 @@ type ApiError = {
 };
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

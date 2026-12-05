@@ -52,7 +52,7 @@ export const mentorshipCategories: MentorshipCategory[] = [
 ];
 
 async function request<T>(token: string | null, path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/mentorship${path}`, {
+  const response = await fetch(`${API_BASE_URL}/mentorship${path}`, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -90,3 +90,4 @@ export const mentorshipService = {
   cancelRequest: (token: string, id: number) => request<MentorshipRequest>(token, `/requests/${id}/cancel`, { method: 'PATCH' }),
   completeRequest: (token: string, id: number) => request<MentorshipRequest>(token, `/requests/${id}/complete`, { method: 'PATCH' }),
 };
+import { API_BASE_URL } from './api';
