@@ -28,6 +28,9 @@ public class JwtService {
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException("JWT_SECRET must be set before starting the backend");
         }
+        if (expirationSeconds < 1 || expirationSeconds > 86_400) {
+            throw new IllegalStateException("JWT_EXPIRATION_SECONDS must be between 1 and 86400");
+        }
         this.signingKey = createSigningKey(secret);
         this.expirationSeconds = expirationSeconds;
     }
