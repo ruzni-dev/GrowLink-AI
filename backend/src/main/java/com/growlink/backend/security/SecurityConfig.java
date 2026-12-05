@@ -96,6 +96,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/opportunities/saved", "/api/opportunities/my-opportunities", "/api/opportunities/applications").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/opportunities", "/api/opportunities/search", "/api/opportunities/categories", "/api/opportunities/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/mentorship/offers", "/api/mentorship/offers/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/community/services", "/api/community/services/*", "/api/learning/pathways").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

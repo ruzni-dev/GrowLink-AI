@@ -36,6 +36,8 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
       { id: 'talents', label: 'Talent Directory', hint: 'Search public profiles & verified skills', path: '/talents', group: 'Navigation', icon: 'search' },
       { id: 'mentors', label: 'Mentorship Network', hint: 'Explore mentors & 1-on-1 offers', path: '/mentors', group: 'Navigation', icon: 'users' },
       { id: 'opps', label: 'Opportunities Hub', hint: 'Jobs, internships, scholarships & volunteering', path: '/opportunities', group: 'Navigation', icon: 'briefcase' },
+      { id: 'community', label: 'Community Services & Volunteering', hint: 'Join civic initiatives & track impact hours', path: '/community', group: 'Navigation', icon: 'heart' },
+      { id: 'learning', label: 'Learning & Skill Pathways', hint: 'Skill gap radar & guided study tracks', path: '/learning', group: 'Navigation', icon: 'book' },
     ];
 
     if (user) {

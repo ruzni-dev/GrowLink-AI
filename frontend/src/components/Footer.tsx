@@ -46,10 +46,12 @@ export function Footer({ onNavigate, onNotify }: FooterProps) {
           <div className="site-footer__links">
             <div>
               <b>Platform</b>
+              <button type="button" onClick={() => onNavigate('/')}>Home Overview</button>
               <button type="button" onClick={() => onNavigate('/talents')}>Talent Directory</button>
               <button type="button" onClick={() => onNavigate('/mentors')}>Mentorship Network</button>
               <button type="button" onClick={() => onNavigate('/opportunities')}>Opportunities Hub</button>
-              <button type="button" onClick={() => onNavigate('/recommendations')}>AI Matching</button>
+              <button type="button" onClick={() => onNavigate('/community')}>Community Services</button>
+              <button type="button" onClick={() => onNavigate('/learning')}>Learning Pathways</button>
             </div>
             <div>
               <b>Workspace</b>

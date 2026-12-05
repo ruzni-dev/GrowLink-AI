@@ -42,6 +42,8 @@ public class DevCommunitySeeder {
             VerificationRequestRepository verifications,
             ContentReportRepository reports,
             AdminAuditLogRepository auditRepo,
+            CommunityServiceRequestRepository communityRepo,
+            CommunityVolunteerRepository volunteerRepo,
             PasswordEncoder passwordEncoder) {
         return new CommandLineRunner() {
             @Override
@@ -361,8 +363,67 @@ public class DevCommunitySeeder {
                     auditRepo.save(new AdminAuditLog(admin.getEmail(), "REPORT_RESOLVED", "OPPORTUNITY", volunteerOpp.getId().toString(),
                             "Confirmed weekend outreach venue with Vavuniya Tech Hub"));
                 }
+
+                // 9. Community Services & Volunteering Initiatives (Module 9)
+                CommunityServiceRequest stemDrive = ensureCommunityService(communityRepo, kavitha,
+                        "Vavuniya Rural School STEM & Coding Lab Setup",
+                        "Equip 3 rural schools in Vavuniya South with Linux workstations, offline STEM curricula, and weekend student mentor sessions.",
+                        "University of Vavuniya Outreach", "EDUCATION", "Vavuniya South", LocalDate.now().plusDays(14), 12, 6,
+                        Set.of("Java", "Applied Mathematics", "English Communication"));
+                ensureCommunityService(communityRepo, praveen,
+                        "Dry-Zone Tank Restoration & Agro-Ecology Mapping",
+                        "Community field survey and water-conservation data mapping alongside local farming families across Vavuniya.",
+                        "Northern Agronomy Collective", "ENVIRONMENT", "Vavuniya", LocalDate.now().plusDays(21), 20, 5,
+                        Set.of("Agri-Tech & IoT", "Data Analysis"));
+                ensureCommunityService(communityRepo, amina,
+                        "Free O/L English & Career Confidence Camp",
+                        "Interactive spoken-English workshops and scholarship awareness clinics for 80+ secondary students.",
+                        "Northern Skills Academy", "EDUCATION", "Vavuniya", LocalDate.now().plusDays(10), 8, 4,
+                        Set.of("English Communication", "Career Coaching"));
+                ensureCommunityService(communityRepo, nimalan,
+                        "District Youth Athletics Equipment & Coaching Day",
+                        "Organize school track clinics, basic sports nutrition briefings, and youth leadership games.",
+                        "Vavuniya District Sports Council", "YOUTH_SPORTS", "Vavuniya Municipal Ground", LocalDate.now().plusDays(16), 10, 4,
+                        Set.of("Athletic Coaching"));
+                ensureCommunityService(communityRepo, org,
+                        "Bilingual Civic Digital Literacy Clinic for Elders",
+                        "One-on-one help teaching online banking safety, digital ID portals, and scam awareness.",
+                        "Vavuniya Tech & Civic Hub", "TECHNOLOGY", "Vavuniya Town Hall", LocalDate.now().plusDays(12), 15, 3,
+                        Set.of("Cybersecurity", "English Communication"));
+
+                if (volunteerRepo.findByService_IdAndVolunteer_Email(stemDrive.getId(), learner.getEmail()).isEmpty()) {
+                    CommunityVolunteer v = new CommunityVolunteer();
+                    v.setService(stemDrive);
+                    v.setVolunteer(learner);
+                    v.setNote("Happy to assist with Linux setup and foundational Java exercises.");
+                    v.setStatus(VolunteerParticipationStatus.REGISTERED);
+                    volunteerRepo.save(v);
+                }
             }
         };
+    }
+
+    private CommunityServiceRequest ensureCommunityService(
+            CommunityServiceRequestRepository repo, User creator, String title, String desc, String orgName,
+            String category, String location, LocalDate serviceDate, int needed, int hours, Set<String> reqSkills) {
+        return repo.findByCreatedBy_EmailOrderByCreatedAtDesc(creator.getEmail()).stream()
+                .filter(existing -> existing.getTitle().equalsIgnoreCase(title))
+                .findFirst()
+                .orElseGet(() -> {
+                    CommunityServiceRequest s = new CommunityServiceRequest();
+                    s.setCreatedBy(creator);
+                    s.setTitle(title);
+                    s.setDescription(desc);
+                    s.setOrganizationName(orgName);
+                    s.setCategory(category);
+                    s.setLocation(location);
+                    s.setServiceDate(serviceDate);
+                    s.setVolunteersNeeded(needed);
+                    s.setEstimatedHours(hours);
+                    s.setRequiredSkills(new LinkedHashSet<>(reqSkills));
+                    s.setStatus(CommunityServiceStatus.OPEN);
+                    return repo.save(s);
+                });
     }
 
     private User ensureUser(UserRepository users, String name, String email, String passHash, String location, UserRole role, UserStatus status) {

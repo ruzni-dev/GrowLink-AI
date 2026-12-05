@@ -87,6 +87,17 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
           </a>
 
           <nav className={`gl-nav__links ${menuOpen ? 'gl-nav__links--open' : ''}`} aria-label="Primary navigation">
+            <a
+              href="/"
+              className={isActive('/') ? 'is-active' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                go('/');
+              }}
+            >
+              Home
+            </a>
+
             {user && (
               <a
                 href="/dashboard"
@@ -104,12 +115,18 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
               <button
                 type="button"
                 className={`gl-nav__trigger ${
-                  isActive('/talents') || isActive('/mentors') || isActive('/opportunities') ? 'is-active' : ''
+                  isActive('/talents') ||
+                  isActive('/mentors') ||
+                  isActive('/opportunities') ||
+                  isActive('/community') ||
+                  isActive('/learning')
+                    ? 'is-active'
+                    : ''
                 }`}
                 aria-expanded={openDropdown === 'discover'}
                 onClick={() => setOpenDropdown(openDropdown === 'discover' ? null : 'discover')}
               >
-                <span>Discover</span>
+                <span>Services</span>
                 <Icon name="chevron" size={14} />
               </button>
               {openDropdown === 'discover' && (
@@ -132,7 +149,21 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
                     <Icon name="briefcase" size={16} />
                     <span>
                       <b>Opportunities Hub</b>
-                      <small>Internships, scholarships, training &amp; volunteering</small>
+                      <small>Internships, scholarships, training &amp; jobs</small>
+                    </span>
+                  </button>
+                  <button type="button" onClick={() => go('/community')}>
+                    <Icon name="heart" size={16} />
+                    <span>
+                      <b>Community &amp; Volunteering</b>
+                      <small>Join local civic drives &amp; log impact hours</small>
+                    </span>
+                  </button>
+                  <button type="button" onClick={() => go('/learning')}>
+                    <Icon name="book" size={16} />
+                    <span>
+                      <b>Learning Pathways</b>
+                      <small>Skill-gap radar, tracks &amp; study milestones</small>
                     </span>
                   </button>
                 </div>
@@ -206,24 +237,24 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
             ) : (
               <>
                 <a
-                  href="/mentors"
-                  className={isActive('/mentors') ? 'is-active' : undefined}
+                  href="/community"
+                  className={isActive('/community') ? 'is-active' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
-                    go('/mentors');
+                    go('/community');
                   }}
                 >
-                  Mentorship
+                  Community
                 </a>
                 <a
-                  href="/opportunities"
-                  className={isActive('/opportunities') ? 'is-active' : undefined}
+                  href="/learning"
+                  className={isActive('/learning') ? 'is-active' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
-                    go('/opportunities');
+                    go('/learning');
                   }}
                 >
-                  Opportunities
+                  Learning
                 </a>
               </>
             )}

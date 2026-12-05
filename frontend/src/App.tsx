@@ -23,6 +23,8 @@ import { SavedOpportunities } from './pages/SavedOpportunities';
 import { ApplicationTracker } from './pages/ApplicationTracker';
 import { RecommendationDashboard } from './pages/RecommendationDashboard';
 import { AdminPage } from './pages/AdminPage';
+import { CommunityHub } from './pages/CommunityHub';
+import { LearningHub } from './pages/LearningHub';
 
 function AppContent() {
   const [fullUrl, setFullUrl] = useState(() => window.location.pathname + window.location.search);
@@ -141,6 +143,8 @@ function AppContent() {
     );
   }
   if (path === '/admin' || path.startsWith('/admin/')) page = <AdminPage path={path} onNavigate={navigate} />;
+  if (path === '/community') page = <CommunityHub onNavigate={navigate} onNotify={notify} />;
+  if (path === '/learning') page = <LearningHub onNavigate={navigate} />;
   if (path === '/recommendations') {
     page = (
       <ProtectedRoute onNavigate={navigate}>

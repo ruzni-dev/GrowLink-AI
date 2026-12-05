@@ -94,6 +94,20 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       label: 'Open mentorship space',
     },
     {
+      icon: 'heart',
+      title: 'Community & Volunteering',
+      copy: 'Join Vavuniya civic initiatives, teach skills locally, and track volunteer hours.',
+      path: '/community',
+      label: 'Explore civic drives',
+    },
+    {
+      icon: 'book',
+      title: 'Learning Pathways',
+      copy: 'Close high-demand skill gaps with guided milestones and matched mentors.',
+      path: '/learning',
+      label: 'Open learning hub',
+    },
+    {
       icon: 'layers',
       title: 'My Listings & Tracker',
       copy: 'Manage opportunities you published or track your personal application progress.',
