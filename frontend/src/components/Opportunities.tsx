@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { opportunityService, type Opportunity } from '../services/opportunityService';
 import { Icon } from './Icon';
+import { DirectoryCardsSkeleton } from './LuxurySkeletons';
 
 type OpportunitiesProps = {
   onNavigate: (path: string) => void;
@@ -17,6 +18,7 @@ const pillars = [
 
 export function Opportunities({ onNavigate }: OpportunitiesProps) {
   const [liveOpps, setLiveOpps] = useState<Opportunity[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +29,9 @@ export function Opportunities({ onNavigate }: OpportunitiesProps) {
       })
       .catch(() => {
         if (active) setLiveOpps([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -48,7 +53,16 @@ export function Opportunities({ onNavigate }: OpportunitiesProps) {
           </button>
         </div>
 
-        {liveOpps.length > 0 && (
+        {loading ? (
+          <div style={{ marginTop: 32 }}>
+            <DirectoryCardsSkeleton
+              count={3}
+              columns={3}
+              variant="opportunity"
+              label="Loading live opportunities"
+            />
+          </div>
+        ) : liveOpps.length > 0 && (
           <div className="home-live-opp-grid">
             {liveOpps.map((opp) => (
               <article className="home-live-opp-card" key={opp.id}>

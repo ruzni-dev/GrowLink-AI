@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import { useAuth } from '../context/useAuth';
 import { communityService, type LearningPathway } from '../services/communityService';
 import { recommendationService, type LearningMatch } from '../services/recommendationService';
@@ -149,10 +150,12 @@ export function LearningHub({ onNavigate }: LearningHubProps) {
           </div>
 
           {loading ? (
-            <div className="discovery-state" role="status">
-              <span className="loading-spinner" />
-              Loading learning pathways...
-            </div>
+            <DirectoryCardsSkeleton
+              count={3}
+              columns={3}
+              variant="learning"
+              label="Loading learning pathways"
+            />
           ) : (
             <div className="learning-pathway-grid">
               {visiblePathways.map((pathway) => {

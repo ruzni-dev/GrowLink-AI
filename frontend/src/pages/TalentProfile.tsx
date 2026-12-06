@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DetailPageSkeleton } from '../components/LuxurySkeletons';
 import { MatchInsightPanel } from '../components/MatchInsightPanel';
 import { ReportModal } from '../components/ReportModal';
 import { talentService, type PublicTalent } from '../services/talentService';
@@ -39,10 +40,11 @@ export function TalentProfile({ id, onNavigate, onNotify }: TalentProfileProps) 
 
   if (loading) {
     return (
-      <main className="discovery-state discovery-state--page" role="status">
-        <span className="loading-spinner" />
-        Loading public profile...
-      </main>
+      <DetailPageSkeleton
+        shellClass="talent-profile"
+        layoutClass="talent-profile__content"
+        label="Loading public profile"
+      />
     );
   }
   if (error || !profile) {

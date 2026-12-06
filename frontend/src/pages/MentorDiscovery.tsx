@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import { MentorshipOfferCard } from '../components/MentorshipOfferCard';
 import {
   mentorshipCategories,
@@ -147,10 +148,12 @@ export function MentorDiscovery({ onNavigate }: MentorDiscoveryProps) {
           </div>
 
           {loading && (
-            <div className="mentorship-state" role="status">
-              <span className="loading-spinner" />
-              Loading mentorship offers...
-            </div>
+            <DirectoryCardsSkeleton
+              count={4}
+              columns={2}
+              variant="mentor"
+              label="Loading mentorship offers"
+            />
           )}
 
           {!loading && error && (

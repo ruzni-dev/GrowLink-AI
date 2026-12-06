@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { mentorshipService, type MentorshipOffer } from '../services/mentorshipService';
 import { Icon } from './Icon';
+import { DirectoryCardsSkeleton } from './LuxurySkeletons';
 import { SectionHeading } from './SectionHeading';
 
 type FeaturedMentorsProps = {
@@ -46,7 +47,15 @@ export function FeaturedMentors({ onNavigate }: FeaturedMentorsProps) {
           </button>
         </div>
 
-        <div className="mentor-home-grid">
+        {loading ? (
+          <DirectoryCardsSkeleton
+            count={3}
+            columns={3}
+            variant="mentor"
+            label="Loading active mentorship offers"
+          />
+        ) : (
+          <div className="mentor-home-grid">
           {offers.map((offer) => {
             const initials = offer.mentorName
               .split(/\s+/)
@@ -102,7 +111,8 @@ export function FeaturedMentors({ onNavigate }: FeaturedMentorsProps) {
               </article>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { RecommendationPageSkeleton } from '../components/LuxurySkeletons';
 import { useAuth } from '../context/useAuth';
 import {
   recommendationCategoryOptions,
@@ -94,12 +95,7 @@ export function RecommendationDashboard({ onNavigate, onNotify }: Recommendation
   }
 
   if (loading) {
-    return (
-      <main className="recommendation-page recommendation-state" role="status">
-        <span className="loading-spinner" />
-        Building your explainable AI matches...
-      </main>
-    );
+    return <RecommendationPageSkeleton />;
   }
   if (error && !dashboard) {
     return (

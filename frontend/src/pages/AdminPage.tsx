@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { AdminViewSkeleton } from '../components/LuxurySkeletons';
 import { useAuth } from '../context/useAuth';
 import * as admin from '../services/admin';
 import type { UserRole, UserStatus } from '../services/auth';
@@ -242,11 +243,7 @@ export function AdminPage({ path, onNavigate }: Props) {
             </div>
           )}
 
-          {loading && (
-            <div className="admin-state" role="status">
-              Loading administration data…
-            </div>
-          )}
+          {loading && <AdminViewSkeleton />}
 
           {!loading && !error && view === 'overview' && stats && (
             <>

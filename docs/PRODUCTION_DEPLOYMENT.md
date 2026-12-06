@@ -14,7 +14,7 @@ Prefer one public origin with `/api` reverse-proxied to the backend. If frontend
 2. Restore a verified, encrypted backup of the existing GrowLink schema/data into that database, or apply a DBA-reviewed initial schema export. Preserve all user/profile/opportunity/mentorship/recommendation data.
 3. Review `backend/src/main/resources/db/migration/V1__admin_support_tables.sql` against the target MySQL version and schema. Take and verify a backup before applying it.
 4. Set `SPRING_PROFILES_ACTIVE=prod`, DB connection values, `JWT_SECRET` (at least 256 bits of cryptographically random entropy; Base64 is supported), `FRONTEND_URL`, and the pool size through the deployment secret manager.
-5. Start one backend instance for the first migration. Flyway baselines a non-empty legacy schema at version 0, runs additive V1, and Hibernate validates mappings. Verify Actuator health and application logs before scaling out.
+5. Do not start the production backend against an unprepared target. The `prod` profile has Flyway auto-run disabled and Hibernate validates mappings only. First test the full schema and V1 migration on a disposable TiDB database. After a separately reviewed and approved migration, start the backend and verify Actuator health and application logs before scaling out.
 6. Build the frontend with `VITE_API_BASE_URL=/api`, publish the image to a private registry, configure ingress TLS, and allow only public HTTPS access. Keep backend and database ports private.
 7. Provision administrator access using the controlled SQL procedure in [Installation](INSTALLATION.md), then remove/disable the DBA bootstrap identity according to organizational policy.
 
@@ -26,6 +26,6 @@ After obtaining a domain through your organization, point the frontend DNS recor
 
 ## Health, rollout and rollback
 
-Use `/actuator/health` for liveness/readiness checks. Health is public but reveals no component detail; other actuator paths require ADMIN and only `health` is exposed. Roll out one instance first so Flyway applies migrations once, verify sign-in and core read/write flows, then scale. Rollback application images independently. Database rollback is restore-from-backup unless a separately reviewed backward migration exists; never automatically drop tables or reverse a migration in production.
+Use `/actuator/health` for liveness/readiness checks. Health is public but reveals no component detail; other actuator paths require ADMIN and only `health` is exposed. Run any approved database migration as a separately controlled operation before rollout; the application does not run Flyway migrations automatically. Roll out one instance, verify sign-in and core read/write flows, then scale. Rollback application images independently. Database rollback is restore-from-backup unless a separately reviewed backward migration exists; never automatically drop tables or reverse a migration in production.
 
 Production acceptance is blocked until the full schema baseline, end-to-end tests, TLS ingress, secret manager, database backup/restore test, and the remaining items in [Production Readiness](PRODUCTION_READINESS.md) are complete.

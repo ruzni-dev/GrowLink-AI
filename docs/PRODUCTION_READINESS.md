@@ -4,7 +4,7 @@ Audit date: 2026-12-05. This is a repository review, not a security certificatio
 
 ## Findings and work completed in this pass
 
-- **High: unsafe backend defaults.** The former single properties file defaulted to local MySQL root/blank password, Hibernate `update`, and SQL logging. Configuration is now split into common, `dev`, and `prod`; production requires DB/JWT/frontend environment values, uses Hibernate `validate`, disables SQL output, configures Hikari, and enables Flyway.
+- **High: unsafe backend defaults.** The former single properties file defaulted to local MySQL root/blank password, Hibernate `update`, and SQL logging. Configuration is now split into common, `dev`, and `prod`; production requires DB/JWT/frontend environment values, uses Hibernate `validate`, disables SQL output, configures Hikari, and keeps Flyway auto-run disabled until the full schema and target-database compatibility are reviewed.
 - **High: insecure admin bootstrap present in staged workspace.** Removed the initializer that seeded a predictable `admin@growlink.com` / `Admin@123` account. Admin provisioning is documented as a controlled database operation.
 - **Medium: incomplete production edge controls.** Added exact-origin CORS, CSP/frame protections, production HSTS, Nginx security headers, and Nginx login/register rate limiting. These controls assume all external traffic passes through the configured proxy.
 - **Medium: database status was falsely reported.** `/api/health` now performs a `SELECT 1` and returns 503 if the DB is unreachable; Actuator is added with health as the only exposed endpoint.

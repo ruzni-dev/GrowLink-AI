@@ -99,7 +99,18 @@ export function VerificationSection({ onNotify }: VerificationSectionProps) {
       </div>
 
       {loading ? (
-        <p className="profile-empty">Loading verification claims...</p>
+        <div className="gl-skel-stack" role="status" aria-label="Loading verification claims" style={{ gap: 12 }}>
+          <div className="gl-skel-card gl-skel-card--compact" aria-hidden="true">
+            <span className="gl-skel gl-skel-pill" />
+            <span className="gl-skel gl-skel-line gl-skel-line--title" />
+            <span className="gl-skel gl-skel-line gl-skel-line--lg" />
+          </div>
+          <div className="gl-skel-card gl-skel-card--compact" aria-hidden="true">
+            <span className="gl-skel gl-skel-pill" />
+            <span className="gl-skel gl-skel-line gl-skel-line--title" />
+            <span className="gl-skel gl-skel-line gl-skel-line--md" />
+          </div>
+        </div>
       ) : items.length === 0 ? (
         <p className="profile-empty">No verification claims submitted yet. Submit a credential to build higher trust with learners and organizations.</p>
       ) : (

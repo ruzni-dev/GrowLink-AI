@@ -4,8 +4,14 @@
 !.env.example
 *.pem
 *.key
+*.crt
+*.cer
+*.cert
+*.pfx
 *.p12
 *.jks
+*.keystore
+.secrets/
 
 # Local databases, backups and dumps
 *.mv.db

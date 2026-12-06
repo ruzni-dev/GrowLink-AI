@@ -92,7 +92,7 @@ export function Hero({ onNavigate }: HeroProps) {
     <section className="hero-section hero-section--luxury" id="home">
       <div className="hero-section__backdrop" aria-hidden="true" />
       <div className="hero-section__grid-lines" aria-hidden="true" />
-      <div className="hero-section__gold-line" aria-hidden="true" />
+      <div className="hero-section__aqua-line" aria-hidden="true" />
 
       <div className="shell hero-section__grid">
         <div className="hero-copy reveal-up">
@@ -173,7 +173,7 @@ export function Hero({ onNavigate }: HeroProps) {
           <div className="hero-showcase__card hero-showcase__card--main">
             <div className="hero-showcase__top">
               <div>
-                <span className="eyebrow eyebrow--gold">LIVE INTELLIGENCE ENGINE</span>
+                <span className="eyebrow eyebrow--aqua">LIVE INTELLIGENCE ENGINE</span>
                 <h2>Vavuniya Talent &amp; Opportunity Graph</h2>
               </div>
               <span className="hero-showcase__pill">
@@ -252,7 +252,7 @@ export function Hero({ onNavigate }: HeroProps) {
           </div>
 
           <div className="floating-card floating-card--top">
-            <span className="floating-card__icon floating-card__icon--green">
+            <span className="floating-card__icon floating-card__icon--teal">
               <Icon name="shield" size={16} />
             </span>
             <span>
@@ -262,7 +262,7 @@ export function Hero({ onNavigate }: HeroProps) {
           </div>
 
           <div className="floating-card floating-card--bottom">
-            <span className="floating-card__icon floating-card__icon--gold">
+            <span className="floating-card__icon floating-card__icon--aqua">
               <Icon name="spark" size={16} />
             </span>
             <span>

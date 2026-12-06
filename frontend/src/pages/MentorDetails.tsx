@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DetailPageSkeleton } from '../components/LuxurySkeletons';
 import { MatchInsightPanel } from '../components/MatchInsightPanel';
 import { MentorshipRequestForm } from '../components/MentorshipRequestForm';
 import { ReportModal } from '../components/ReportModal';
@@ -35,10 +36,11 @@ export function MentorDetails({ id, onNavigate, onNotify }: MentorDetailsProps) 
 
   if (loading) {
     return (
-      <main className="mentorship-state mentorship-state--page" role="status">
-        <span className="loading-spinner" />
-        Loading offer...
-      </main>
+      <DetailPageSkeleton
+        shellClass="mentorship-page"
+        layoutClass="mentor-details-layout"
+        label="Loading mentorship offer"
+      />
     );
   }
   if (error || !offer) {

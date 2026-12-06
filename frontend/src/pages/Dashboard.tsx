@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import { useAuth } from '../context/useAuth';
 import { mentorshipService } from '../services/mentorshipService';
 import { opportunityService } from '../services/opportunityService';
@@ -168,14 +169,28 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             ].map(([label, value, path, hint]) => (
               <button className="dashboard-metric" key={String(label)} type="button" onClick={() => onNavigate(String(path))}>
                 <span className="dashboard-metric__label">{label}</span>
-                <strong>{summaryLoading ? '–' : value ?? '—'}</strong>
-                <span className="dashboard-metric__hint">{summaryLoading ? 'Loading...' : hint}</span>
+                {summaryLoading ? (
+                  <span className="gl-skel gl-skel-line gl-skel-line--metric" aria-hidden="true" />
+                ) : (
+                  <strong>{value ?? '—'}</strong>
+                )}
+                <span className="dashboard-metric__hint">{summaryLoading ? 'Syncing live telemetry...' : hint}</span>
               </button>
             ))}
           </div>
         </section>
 
-        {recs && (recs.opportunities.length > 0 || recs.mentors.length > 0) && (
+        {summaryLoading ? (
+          <section className="dashboard-recs" aria-label="Loading recommendations">
+            <div className="dashboard-next__heading">
+              <div>
+                <p className="eyebrow">EXPLAINABLE AI RECOMMENDATIONS</p>
+                <h2>Curating top matches for your profile...</h2>
+              </div>
+            </div>
+            <DirectoryCardsSkeleton count={3} columns={3} variant="opportunity" label="Loading AI recommendations" />
+          </section>
+        ) : recs && (recs.opportunities.length > 0 || recs.mentors.length > 0) && (
           <section className="dashboard-recs" aria-label="Recommended for you">
             <div className="dashboard-next__heading">
               <div>

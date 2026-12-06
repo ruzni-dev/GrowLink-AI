@@ -21,12 +21,18 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setMenuOpen(false);
+        setOpenDropdown(null);
         setPaletteOpen((prev) => !prev);
+      } else if (event.key === 'Escape') {
+        setMenuOpen(false);
+        setOpenDropdown(null);
       }
     };
     const onPointerDown = (event: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setOpenDropdown(null);
+        setMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -273,7 +279,15 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
             )}
 
             <div className="gl-nav__mobile-actions">
-              <button className="button button--outline" type="button" onClick={() => setPaletteOpen(true)}>
+              <button
+                className="button button--outline"
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setOpenDropdown(null);
+                  setPaletteOpen(true);
+                }}
+              >
                 <Icon name="search" size={15} /> Quick Search
               </button>
               {user ? (
@@ -386,15 +400,29 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
               ))}
           </div>
 
-          <button
-            className="gl-nav__menu"
-            type="button"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
-          </button>
+          <div className="gl-nav__mobile-bar">
+            <button
+              className="gl-nav__menu"
+              type="button"
+              aria-label="Open quick search"
+              onClick={() => {
+                setMenuOpen(false);
+                setOpenDropdown(null);
+                setPaletteOpen(true);
+              }}
+            >
+              <Icon name="search" size={18} />
+            </button>
+            <button
+              className="gl-nav__menu"
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
+            </button>
+          </div>
         </div>
       </header>
 

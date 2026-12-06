@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import {
   TALENT_CATEGORY_OPTIONS,
   talentService,
@@ -279,10 +280,12 @@ export function TalentDiscovery({ onNavigate }: TalentDiscoveryProps) {
           </div>
 
           {loading && (
-            <div className="discovery-state" role="status">
-              <span className="loading-spinner" />
-              Loading public profiles...
-            </div>
+            <DirectoryCardsSkeleton
+              count={4}
+              columns={2}
+              variant="directory"
+              label="Loading public profiles"
+            />
           )}
 
           {!loading && error && (

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { useAuth } from '../context/useAuth';
+import { AuthLoadingSkeleton } from './LuxurySkeletons';
 
 type ProtectedRouteProps = { children: ReactNode; onNavigate: (path: string) => void };
 
@@ -8,7 +9,7 @@ export function ProtectedRoute({ children, onNavigate }: ProtectedRouteProps) {
   useEffect(() => {
     if (!isLoading && !user) onNavigate('/login');
   }, [isLoading, onNavigate, user]);
-  if (isLoading) return <main className="auth-loading"><span className="loading-spinner" />Loading your community space...</main>;
-  if (!user) return <main className="auth-loading"><span className="loading-spinner" />Redirecting to sign in...</main>;
+  if (isLoading) return <AuthLoadingSkeleton label="Loading your community space..." />;
+  if (!user) return <AuthLoadingSkeleton label="Redirecting to sign in..." />;
   return <>{children}</>;
 }

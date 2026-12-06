@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import { useAuth } from '../context/useAuth';
 import {
   communityService,
@@ -240,7 +241,7 @@ export function CommunityHub({ onNavigate, onNotify }: CommunityHubProps) {
               </label>
               <label className="profile-field">
                 <span>Volunteers needed / Hours</span>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div className="community-form__pair">
                   <input
                     type="number"
                     min={1}
@@ -308,10 +309,12 @@ export function CommunityHub({ onNavigate, onNotify }: CommunityHubProps) {
         </div>
 
         {loading && (
-          <div className="discovery-state" role="status">
-            <span className="loading-spinner" />
-            Loading community service initiatives...
-          </div>
+          <DirectoryCardsSkeleton
+            count={3}
+            columns={3}
+            variant="community"
+            label="Loading community service initiatives"
+          />
         )}
         {!loading && error && (
           <div className="discovery-state discovery-state--error" role="alert">

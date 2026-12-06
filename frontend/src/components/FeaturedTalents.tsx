@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { talentService, type PublicTalent } from '../services/talentService';
 import { Icon } from './Icon';
+import { FeaturedTalentsSkeleton } from './LuxurySkeletons';
 import { SectionHeading } from './SectionHeading';
 
 type FeaturedTalentsProps = {
@@ -49,11 +50,7 @@ export function FeaturedTalents({ onNavigate }: FeaturedTalentsProps) {
         </div>
 
         {loading ? (
-          <div className="talent-grid">
-            {[0, 1, 2].map((idx) => (
-              <div className="talent-card talent-card--skeleton" key={idx} aria-hidden="true" />
-            ))}
-          </div>
+          <FeaturedTalentsSkeleton count={3} />
         ) : (
           <div className="talent-grid">
             {talents.map((talent, index) => {

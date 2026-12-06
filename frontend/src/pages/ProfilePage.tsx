@@ -4,6 +4,7 @@ import { EducationSection } from '../components/EducationSection';
 import { ExperienceSection } from '../components/ExperienceSection';
 import { Icon } from '../components/Icon';
 import { InterestsSection } from '../components/InterestsSection';
+import { ProfilePageSkeleton } from '../components/LuxurySkeletons';
 import { ProfileCompletionIndicator } from '../components/ProfileCompletionIndicator';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { ProfileInformationForm } from '../components/ProfileInformationForm';
@@ -92,12 +93,7 @@ export function ProfilePage({ onNavigate, onNotify }: ProfilePageProps) {
   }
 
   if (loading) {
-    return (
-      <main className="auth-loading">
-        <span className="loading-spinner" />
-        Loading your profile...
-      </main>
-    );
+    return <ProfilePageSkeleton />;
   }
   if (!profile || !token) {
     return (

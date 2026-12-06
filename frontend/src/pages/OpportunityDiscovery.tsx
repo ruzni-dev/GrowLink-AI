@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
+import { DirectoryCardsSkeleton } from '../components/LuxurySkeletons';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { OpportunityFilters } from '../components/OpportunityFilters';
 import { useAuth } from '../context/useAuth';
@@ -139,10 +140,12 @@ export function OpportunityDiscovery({ onNavigate, onNotify }: OpportunityDiscov
           </div>
 
           {loading && (
-            <div className="opportunity-state" role="status">
-              <span className="loading-spinner" />
-              Loading opportunities...
-            </div>
+            <DirectoryCardsSkeleton
+              count={4}
+              columns={2}
+              variant="opportunity"
+              label="Loading opportunities"
+            />
           )}
 
           {!loading && error && (

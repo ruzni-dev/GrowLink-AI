@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { DetailPageSkeleton } from '../components/LuxurySkeletons';
 import { MatchInsightPanel } from '../components/MatchInsightPanel';
 import { ReportModal } from '../components/ReportModal';
 import { useAuth } from '../context/useAuth';
@@ -99,10 +100,11 @@ export function OpportunityDetails({ id, onNavigate, onNotify }: OpportunityDeta
 
   if (loading) {
     return (
-      <main className="opportunity-state opportunity-state--page" role="status">
-        <span className="loading-spinner" />
-        Loading opportunity...
-      </main>
+      <DetailPageSkeleton
+        shellClass="opportunity-page"
+        layoutClass="opportunity-detail-layout"
+        label="Loading opportunity details"
+      />
     );
   }
   if (error && !opportunity) {
