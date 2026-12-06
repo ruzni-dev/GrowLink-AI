@@ -55,14 +55,39 @@ function searchPath(params: TalentSearchParams): string {
   return `/search${query.size ? `?${query.toString()}` : ''}`;
 }
 
+let cachedStats: { value: PublicPlatformStats; expiresAt: number } | null = null;
+let statsInFlight: Promise<PublicPlatformStats> | null = null;
+let cachedCategories: { value: TalentCategory[]; expiresAt: number } | null = null;
+const READ_CACHE_TTL_MS = 30_000;
+
 export const talentService = {
   search: (params: TalentSearchParams = {}) => request<TalentPage>(searchPath(params)),
   getProfile: (id: number) => request<PublicTalent>(`/${id}`),
-  getCategories: () => request<TalentCategory[]>('/categories'),
+  getCategories: async (): Promise<TalentCategory[]> => {
+    const now = Date.now();
+    if (cachedCategories && now < cachedCategories.expiresAt) return cachedCategories.value;
+    const data = await request<TalentCategory[]>('/categories');
+    cachedCategories = { value: data, expiresAt: Date.now() + READ_CACHE_TTL_MS };
+    return data;
+  },
   getPublicStats: async (): Promise<PublicPlatformStats> => {
-    const response = await fetch(`${API_BASE_URL}/public/stats`);
-    const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.message || 'Unable to load platform stats.');
-    return body as PublicPlatformStats;
+    const now = Date.now();
+    if (cachedStats && now < cachedStats.expiresAt) return cachedStats.value;
+    if (statsInFlight) return statsInFlight;
+
+    statsInFlight = (async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/public/stats`);
+        const body = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(body?.message || 'Unable to load platform stats.');
+        const result = body as PublicPlatformStats;
+        cachedStats = { value: result, expiresAt: Date.now() + READ_CACHE_TTL_MS };
+        return result;
+      } finally {
+        statsInFlight = null;
+      }
+    })();
+
+    return statsInFlight;
   },
 };

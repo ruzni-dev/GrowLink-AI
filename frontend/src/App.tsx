@@ -1,30 +1,104 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './context/AuthProvider';
+import {
+  AuthLoadingSkeleton,
+  DetailPageSkeleton,
+  DirectoryCardsSkeleton,
+  ProfilePageSkeleton,
+  RecommendationPageSkeleton,
+} from './components/LuxurySkeletons';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { Dashboard } from './pages/Dashboard';
+import { ScrollExperience } from './components/ScrollExperience';
 import { Home } from './pages/Home';
-import { Login } from './pages/Login';
-import { Register } from './pages/Register';
-import { ProfilePage } from './pages/ProfilePage';
-import { TalentDiscovery } from './pages/TalentDiscovery';
-import { TalentProfile } from './pages/TalentProfile';
-import { ProfileVisibilitySettings } from './pages/ProfileVisibilitySettings';
-import { MentorDiscovery } from './pages/MentorDiscovery';
-import { MentorDetails } from './pages/MentorDetails';
-import { CreateMentorshipOffer } from './pages/CreateMentorshipOffer';
-import { MyMentorship } from './pages/MyMentorship';
-import { EditMentorshipOffer } from './pages/EditMentorshipOffer';
-import { OpportunityDiscovery } from './pages/OpportunityDiscovery';
-import { OpportunityDetails } from './pages/OpportunityDetails';
-import { CreateOpportunity } from './pages/CreateOpportunity';
-import { EditOpportunity } from './pages/EditOpportunity';
-import { MyOpportunities } from './pages/MyOpportunities';
-import { SavedOpportunities } from './pages/SavedOpportunities';
-import { ApplicationTracker } from './pages/ApplicationTracker';
-import { RecommendationDashboard } from './pages/RecommendationDashboard';
-import { AdminPage } from './pages/AdminPage';
-import { CommunityHub } from './pages/CommunityHub';
-import { LearningHub } from './pages/LearningHub';
+import { prefetchRoute, routeLoaders } from './utils/routePrefetch';
+
+const Login = lazy(() => routeLoaders.login().then((m) => ({ default: m.Login })));
+const Register = lazy(() => routeLoaders.register().then((m) => ({ default: m.Register })));
+const Dashboard = lazy(() => routeLoaders.dashboard().then((m) => ({ default: m.Dashboard })));
+const ProfilePage = lazy(() => routeLoaders.profile().then((m) => ({ default: m.ProfilePage })));
+const ProfileVisibilitySettings = lazy(() =>
+  routeLoaders.profileVisibility().then((m) => ({ default: m.ProfileVisibilitySettings })),
+);
+const TalentDiscovery = lazy(() => routeLoaders.talents().then((m) => ({ default: m.TalentDiscovery })));
+const TalentProfile = lazy(() => routeLoaders.talentProfile().then((m) => ({ default: m.TalentProfile })));
+const MentorDiscovery = lazy(() => routeLoaders.mentors().then((m) => ({ default: m.MentorDiscovery })));
+const MentorDetails = lazy(() => routeLoaders.mentorDetails().then((m) => ({ default: m.MentorDetails })));
+const CreateMentorshipOffer = lazy(() =>
+  routeLoaders.mentorshipCreate().then((m) => ({ default: m.CreateMentorshipOffer })),
+);
+const MyMentorship = lazy(() => routeLoaders.myMentorship().then((m) => ({ default: m.MyMentorship })));
+const EditMentorshipOffer = lazy(() =>
+  routeLoaders.mentorshipEdit().then((m) => ({ default: m.EditMentorshipOffer })),
+);
+const OpportunityDiscovery = lazy(() =>
+  routeLoaders.opportunities().then((m) => ({ default: m.OpportunityDiscovery })),
+);
+const OpportunityDetails = lazy(() =>
+  routeLoaders.opportunityDetails().then((m) => ({ default: m.OpportunityDetails })),
+);
+const CreateOpportunity = lazy(() =>
+  routeLoaders.opportunityCreate().then((m) => ({ default: m.CreateOpportunity })),
+);
+const EditOpportunity = lazy(() =>
+  routeLoaders.opportunityEdit().then((m) => ({ default: m.EditOpportunity })),
+);
+const MyOpportunities = lazy(() => routeLoaders.myOpportunities().then((m) => ({ default: m.MyOpportunities })));
+const SavedOpportunities = lazy(() =>
+  routeLoaders.savedOpportunities().then((m) => ({ default: m.SavedOpportunities })),
+);
+const ApplicationTracker = lazy(() =>
+  routeLoaders.applicationTracker().then((m) => ({ default: m.ApplicationTracker })),
+);
+const RecommendationDashboard = lazy(() =>
+  routeLoaders.recommendations().then((m) => ({ default: m.RecommendationDashboard })),
+);
+const AdminPage = lazy(() => routeLoaders.admin().then((m) => ({ default: m.AdminPage })));
+const CommunityHub = lazy(() => routeLoaders.community().then((m) => ({ default: m.CommunityHub })));
+const LearningHub = lazy(() => routeLoaders.learning().then((m) => ({ default: m.LearningHub })));
+
+function RouteFallback({ path }: { path: string }) {
+  if (path === '/profile') return <ProfilePageSkeleton />;
+  if (path === '/recommendations') return <RecommendationPageSkeleton />;
+  if (/^\/talents\/\d+$/.test(path)) {
+    return (
+      <DetailPageSkeleton
+        shellClass="talent-profile"
+        layoutClass="talent-profile__content"
+        label="Opening talent profile"
+      />
+    );
+  }
+  if (/^\/mentors\/\d+$/.test(path) || path === '/mentorship/create' || /^\/mentorship\/edit\/\d+$/.test(path)) {
+    return (
+      <DetailPageSkeleton
+        shellClass="mentorship-page"
+        layoutClass="mentor-details-layout"
+        label="Opening mentorship workspace"
+      />
+    );
+  }
+  if (/^\/opportunities\/\d+$/.test(path) || path === '/opportunities/create' || /^\/opportunities\/edit\/\d+$/.test(path)) {
+    return (
+      <DetailPageSkeleton
+        shellClass="opportunity-page"
+        layoutClass="opportunity-detail-layout"
+        label="Opening opportunity workspace"
+      />
+    );
+  }
+  if (path === '/talents' || path === '/mentors' || path === '/opportunities' || path === '/community' || path === '/learning') {
+    return (
+      <main className="shell" style={{ padding: '48px 0 88px' }}>
+        <DirectoryCardsSkeleton
+          count={path === '/community' || path === '/learning' ? 3 : 4}
+          columns={path === '/community' || path === '/learning' ? 3 : 2}
+          label="Loading page"
+        />
+      </main>
+    );
+  }
+  return <AuthLoadingSkeleton label="Preparing your GrowLink workspace..." />;
+}
 
 function AppContent() {
   const [fullUrl, setFullUrl] = useState(() => window.location.pathname + window.location.search);
@@ -42,9 +116,11 @@ function AppContent() {
   };
 
   const navigate = (nextPath: string) => {
+    prefetchRoute(nextPath);
     window.history.pushState({}, '', nextPath);
     setFullUrl(nextPath);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior });
   };
 
   const path = fullUrl.split('?')[0];
@@ -155,7 +231,8 @@ function AppContent() {
 
   return (
     <div className="app-shell">
-      {page}
+      <ScrollExperience routeKey={path} />
+      <Suspense fallback={<RouteFallback path={path} />}>{page}</Suspense>
       {notice && (
         <div className="toast" role="status">
           {notice}
