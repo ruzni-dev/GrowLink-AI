@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/useAuth';
+import { prefetchRoute } from '../utils/routePrefetch';
 import { CommandPalette } from './CommandPalette';
 import { Icon } from './Icon';
 
@@ -108,6 +109,8 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
               <a
                 href="/dashboard"
                 className={isActive('/dashboard') ? 'is-active' : undefined}
+                onMouseEnter={() => prefetchRoute('/dashboard')}
+                onFocus={() => prefetchRoute('/dashboard')}
                 onClick={(e) => {
                   e.preventDefault();
                   go('/dashboard');
@@ -130,7 +133,16 @@ export function AppHeader({ currentPath, onNavigate }: AppHeaderProps) {
                     : ''
                 }`}
                 aria-expanded={openDropdown === 'discover'}
-                onClick={() => setOpenDropdown(openDropdown === 'discover' ? null : 'discover')}
+                onMouseEnter={() => {
+                  prefetchRoute('/talents');
+                  prefetchRoute('/mentors');
+                  prefetchRoute('/opportunities');
+                }}
+                onClick={() => {
+                  prefetchRoute('/community');
+                  prefetchRoute('/learning');
+                  setOpenDropdown(openDropdown === 'discover' ? null : 'discover');
+                }}
               >
                 <span>Services</span>
                 <Icon name="chevron" size={14} />

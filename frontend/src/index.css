@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: clip; }
 body { margin: 0; min-width: 320px; overflow-x: clip; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.6; }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -57,6 +57,12 @@ a { color: inherit; text-decoration: none; }
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(11, 107, 110, 0.14);
+  transition: background 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+html[data-scrolled="true"] .gl-nav {
+  background: rgba(242, 252, 251, 0.96);
+  border-bottom-color: rgba(46, 212, 199, 0.34);
+  box-shadow: 0 12px 34px rgba(6, 44, 48, 0.11);
 }
 .gl-nav__inner {
   min-height: 76px;
@@ -976,7 +982,7 @@ a { color: inherit; text-decoration: none; }
 .interest-pill { padding: 9px 15px; border: 1px solid #b6e9e4; border-radius: 999px; color: var(--muted); background: white; font-size: 13px; font-weight: 600; }
 .interest-pill:hover, .interest-pill--selected { border-color: #0FA3A8; color: #062C30; background: #D9FAF6; }
 
-.toast { position: fixed; right: 24px; bottom: 24px; z-index: 70; max-width: min(380px, calc(100% - 48px)); padding: 14px 18px; border: 1px solid #2ED4C7; border-radius: 12px; color: #062C30; background: #D9FAF6; box-shadow: 0 18px 40px rgba(6, 44, 48, 0.22); font-size: 14px; font-weight: 700; animation: toast-in 0.25s ease both; }
+.toast { position: fixed; right: 22px; bottom: 82px; z-index: 70; max-width: min(380px, calc(100% - 44px)); padding: 14px 18px; border: 1px solid #2ED4C7; border-radius: 12px; color: #062C30; background: #D9FAF6; box-shadow: 0 18px 40px rgba(6, 44, 48, 0.22); font-size: 14px; font-weight: 700; animation: toast-in 0.25s ease both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .reveal-up { animation: reveal-up 0.65s ease both; }
 @keyframes reveal-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -1718,5 +1724,172 @@ a { color: inherit; text-decoration: none; }
   .gl-skel-card,
   .gl-skel-auth-orb {
     animation: none;
+  }
+}
+
+/* Luxury Scroll Progress, Scroll-to-Top Concierge & GPU Reveal Choreography */
+.gl-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 90;
+  pointer-events: none;
+  background: rgba(6, 44, 48, 0.08);
+}
+
+.gl-scroll-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #0FA3A8 0%, #2ED4C7 55%, #82ECE4 100%);
+  box-shadow: 0 0 10px rgba(46, 212, 199, 0.55);
+  will-change: transform;
+}
+
+.gl-scroll-top {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 55;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 236, 228, 0.45);
+  background:
+    radial-gradient(circle, rgba(6, 44, 48, 0.96) 62%, transparent 64%),
+    conic-gradient(#2ED4C7 var(--scroll-pct, 0%), rgba(130, 236, 228, 0.2) 0deg);
+  color: #D9FAF6;
+  box-shadow: 0 14px 34px rgba(6, 44, 48, 0.34);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+}
+
+.gl-scroll-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.gl-scroll-top:hover {
+  border-color: #82ECE4;
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.04);
+}
+
+.gl-scroll-top__icon {
+  transform: rotate(180deg);
+}
+
+.gl-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--gl-stagger, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--gl-stagger, 0ms);
+  will-change: opacity, transform;
+}
+
+.gl-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+@keyframes gl-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.talent-card:not(.gl-skel-card),
+.mentor-home-card,
+.home-live-opp-card,
+.discovery-card,
+.mentorship-offer-card,
+.opportunity-record,
+.community-card,
+.learning-pathway-card,
+.dashboard-rec-card {
+  animation: gl-card-rise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.talent-card:nth-child(2),
+.mentor-home-card:nth-child(2),
+.home-live-opp-card:nth-child(2),
+.discovery-card:nth-child(2),
+.mentorship-offer-card:nth-child(2),
+.opportunity-record:nth-child(2),
+.community-card:nth-child(2),
+.learning-pathway-card:nth-child(2),
+.dashboard-rec-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.talent-card:nth-child(3),
+.mentor-home-card:nth-child(3),
+.home-live-opp-card:nth-child(3),
+.discovery-card:nth-child(3),
+.mentorship-offer-card:nth-child(3),
+.opportunity-record:nth-child(3),
+.community-card:nth-child(3),
+.learning-pathway-card:nth-child(3),
+.dashboard-rec-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+/* Below-the-fold layout/paint acceleration on Home */
+.search-section,
+.how-section,
+.impact-section,
+.ai-showcase-section,
+.cta-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+@media (max-width: 740px) {
+  .gl-scroll-top {
+    right: 14px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gl-reveal,
+  .talent-card,
+  .mentor-home-card,
+  .home-live-opp-card,
+  .discovery-card,
+  .mentorship-offer-card,
+  .opportunity-record,
+  .community-card,
+  .learning-pathway-card,
+  .dashboard-rec-card {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
