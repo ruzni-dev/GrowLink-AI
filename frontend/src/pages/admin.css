@@ -1,27 +1,32 @@
-.admin-shell { min-height: 100vh; display: grid; grid-template-columns: 268px 1fr; background: var(--paper); color: var(--ink); }
+.admin-shell { min-height: 100dvh; display: grid; grid-template-columns: 268px 1fr; background: var(--paper); color: var(--ink); }
 .admin-sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 236, 228, 0.35) transparent;
   background: linear-gradient(175deg, #0B6B6E 0%, #062C30 48%, #041d20 100%);
   color: white;
-  padding: 26px 18px;
+  padding: 20px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   border-right: 1px solid rgba(46, 212, 199, 0.2);
 }
-.admin-sidebar .brand { padding: 0 9px 22px; }
+.admin-sidebar .brand { padding: 0 8px 14px; flex: 0 0 auto; }
 .admin-sidebar .brand__name { color: white; }
-.admin-side-label { padding: 8px 12px; color: #82ECE4; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin: 0; opacity: 0.78; }
+.admin-side-label { padding: 6px 12px; color: #82ECE4; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin: 0; opacity: 0.78; }
 .admin-sidebar > button {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex: 0 0 auto;
   border: 0;
   background: transparent;
   text-align: left;
-  padding: 12px 14px;
+  padding: 10px 13px;
   border-radius: 10px;
   color: #D9FAF6;
   font-size: 14px;
@@ -35,17 +40,18 @@
 }
 .admin-sidebar__bottom {
   margin-top: auto;
+  flex: 0 0 auto;
   border-top: 1px solid rgba(130, 236, 228, 0.18);
-  padding: 18px 8px 0;
+  padding: 14px 6px 4px;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
-.admin-sidebar__bottom small, .admin-sidebar__bottom span { color: #82ECE4; font-size: 12px; opacity: 0.85; }
+.admin-sidebar__bottom small, .admin-sidebar__bottom span { color: #82ECE4; font-size: 12px; opacity: 0.85; overflow-wrap: anywhere; }
 .admin-sidebar__bottom b { font-size: 14px; color: white; }
 .admin-sidebar__bottom button {
-  margin-top: 8px;
+  margin-top: 4px;
   text-align: left;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border: 1px solid rgba(130, 236, 228, 0.28);
   border-radius: 8px;
   background: rgba(217, 250, 246, 0.08);
@@ -140,6 +146,8 @@
   .admin-sidebar {
     position: static;
     height: auto;
+    max-height: none;
+    overflow-y: visible;
     padding: 18px 16px;
     display: grid;
     grid-template-columns: 1fr 1fr;

@@ -7,7 +7,7 @@
 .discovery-intro h1 span { color: #2ED4C7; }
 .discovery-intro .shell > p:last-child { margin: 16px 0 0; color: #D9FAF6; font-size: 16px; opacity: 0.9; }
 .discovery-workspace { position: relative; display: grid; grid-template-columns: 315px minmax(0, 1fr); align-items: start; gap: 32px; margin-top: -62px; padding-bottom: 88px; }
-.discovery-filters { position: sticky; top: 96px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 18px 42px rgba(6, 44, 48, 0.1); }
+.discovery-filters { position: sticky; top: 96px; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 18px 42px rgba(6, 44, 48, 0.1); }
 .discovery-filters__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
 .discovery-filters__heading > div { display: flex; gap: 12px; }
 .discovery-index { color: #0FA3A8; font-family: var(--font-serif); font-size: 26px; line-height: 1; }
@@ -82,7 +82,7 @@
 @media (max-width: 960px) {
   .discovery-intro { padding: 48px 0 92px; }
   .discovery-workspace { grid-template-columns: 1fr; gap: 0; margin-top: -54px; padding-bottom: 64px; }
-  .discovery-filters { position: static; padding: 20px; }
+  .discovery-filters { position: static; max-height: none; overflow-y: visible; padding: 20px; }
   .discovery-results { padding-top: 28px; }
   .discovery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
