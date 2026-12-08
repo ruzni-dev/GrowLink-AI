@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.growlink.backend.dto.ApiError;
+import com.growlink.backend.exception.GoogleAuthException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -47,6 +48,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     ResponseEntity<ApiError> handleCredentials(BadCredentialsException exception, HttpServletRequest request) {
         return error(HttpStatus.UNAUTHORIZED, "Invalid email or password", request, Map.of());
+    }
+
+    @ExceptionHandler(GoogleAuthException.class)
+    ResponseEntity<ApiError> handleGoogleAuth(GoogleAuthException exception, HttpServletRequest request) {
+        return error(exception.getStatus(), exception.getMessage(), request, Map.of());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

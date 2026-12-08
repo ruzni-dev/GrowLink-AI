@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './api';
+
 export type UserRole = 'USER' | 'MENTOR' | 'ORGANIZATION' | 'ADMIN';
 export type UserStatus = 'ACTIVE' | 'PENDING_APPROVAL' | 'SUSPENDED';
 
@@ -12,13 +14,17 @@ export type AuthUser = {
   status: UserStatus;
   createdAt: string;
 };
-import { API_BASE_URL } from './api';
 
 type AuthResponse = {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
   user: AuthUser;
+};
+
+export type GoogleAuthConfig = {
+  enabled: boolean;
+  clientId: string | null;
 };
 
 type RegisterPayload = {
@@ -34,6 +40,8 @@ type ApiError = {
   message?: string;
   fieldErrors?: Record<string, string>;
 };
+
+let googleConfigPromise: Promise<GoogleAuthConfig> | null = null;
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -59,6 +67,20 @@ export function register(payload: RegisterPayload) {
 
 export function login(email: string, password: string) {
   return request<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+}
+
+export function getGoogleAuthConfig() {
+  if (!googleConfigPromise) {
+    googleConfigPromise = request<GoogleAuthConfig>('/auth/google/config').catch(() => ({
+      enabled: false,
+      clientId: null,
+    }));
+  }
+  return googleConfigPromise;
+}
+
+export function loginWithGoogle(credential: string) {
+  return request<AuthResponse>('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) });
 }
 
 export function getCurrentUser(token: string) {

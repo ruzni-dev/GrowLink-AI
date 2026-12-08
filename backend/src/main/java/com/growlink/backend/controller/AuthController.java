@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.growlink.backend.dto.AuthResponse;
+import com.growlink.backend.dto.GoogleAuthConfigResponse;
+import com.growlink.backend.dto.GoogleLoginRequest;
 import com.growlink.backend.dto.LoginRequest;
 import com.growlink.backend.dto.RegisterRequest;
 import com.growlink.backend.dto.UserResponse;
 import com.growlink.backend.service.AuthService;
+import com.growlink.backend.service.HttpGoogleTokenVerifier;
 
 import jakarta.validation.Valid;
 
@@ -26,9 +29,11 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+    private final HttpGoogleTokenVerifier googleTokenVerifier;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, HttpGoogleTokenVerifier googleTokenVerifier) {
         this.authService = authService;
+        this.googleTokenVerifier = googleTokenVerifier;
     }
 
     @PostMapping("/register")
@@ -39,6 +44,18 @@ public class AuthController {
     @PostMapping("/login")
     AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @GetMapping("/google/config")
+    GoogleAuthConfigResponse googleConfig() {
+        return new GoogleAuthConfigResponse(
+                googleTokenVerifier.isConfigured(),
+                googleTokenVerifier.getClientId());
+    }
+
+    @PostMapping("/google")
+    AuthResponse loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
+        return authService.loginWithGoogle(request.credential());
     }
 
     @GetMapping("/me")

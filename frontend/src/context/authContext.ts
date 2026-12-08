@@ -6,6 +6,7 @@ export type AuthContextValue = {
   token: string | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: (credential: string) => Promise<void>;
   signUp: (payload: {
     fullName: string;
     email: string;

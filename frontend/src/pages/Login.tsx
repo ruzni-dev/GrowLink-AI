@@ -1,10 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { useAuth } from '../context/useAuth';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { Icon } from '../components/Icon';
+import { useAuth } from '../context/useAuth';
 
 type LoginProps = { onNavigate: (path: string) => void; onNotify: (message: string) => void };
 
-export function Login({ onNavigate }: LoginProps) {
+export function Login({ onNavigate, onNotify }: LoginProps) {
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,6 +57,20 @@ export function Login({ onNavigate }: LoginProps) {
       onHome={() => onNavigate('/')}
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <GoogleSignInButton
+          mode="signin"
+          disabled={isSubmitting}
+          onSuccess={() => {
+            onNotify('Signed in with Google.');
+            onNavigate('/dashboard');
+          }}
+          onError={setError}
+        />
+
+        <div className="auth-divider" aria-hidden="true">
+          <span>or continue with email</span>
+        </div>
+
         <label className="auth-field">
           <span>Email address</span>
           <input

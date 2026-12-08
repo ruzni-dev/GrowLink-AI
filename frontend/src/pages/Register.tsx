@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { UserRole } from '../services/auth';
 import { useAuth } from '../context/useAuth';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { Icon } from '../components/Icon';
 import { AuthLayout } from './Login';
 
@@ -70,6 +71,20 @@ export function Register({ onNavigate, onNotify }: RegisterProps) {
       onHome={() => onNavigate('/')}
     >
       <form className="auth-form auth-form--register" onSubmit={handleSubmit} noValidate>
+        <GoogleSignInButton
+          mode="signup"
+          disabled={isSubmitting}
+          onSuccess={() => {
+            onNotify('Welcome to GrowLink AI!');
+            onNavigate('/dashboard');
+          }}
+          onError={setError}
+        />
+
+        <div className="auth-divider" aria-hidden="true">
+          <span>or register with email</span>
+        </div>
+
         <div className="auth-form__row">
           <label className="auth-field">
             <span>Full name</span>
