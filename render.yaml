@@ -4,7 +4,6 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    dockerContext: .
     healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
@@ -32,7 +31,7 @@ services:
     runtime: docker
     rootDir: frontend
     dockerfilePath: ./Dockerfile
-    dockerContext: .
+    healthCheckPath: /
     envVars:
       - key: BACKEND_URL
         fromService:
